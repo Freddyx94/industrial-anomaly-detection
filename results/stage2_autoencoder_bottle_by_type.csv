@@ -1,0 +1,5 @@
+defect_type,images,image_auroc_vs_good,above_every_good_image
+broken_large,20,0.9725,17
+broken_small,22,0.990909090909091,21
+contamination,21,0.8142857142857143,10
+all defective,63,0.9261904761904762,48

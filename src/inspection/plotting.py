@@ -5,6 +5,7 @@ compare, and a change is made in one place. The colours are the ones used in Sta
 """
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 
 # Series colours in a fixed order: the first series is always blue, the second orange, the third
 # green-blue. The first three stay distinguishable for colour-blind readers; for more series, use
@@ -18,6 +19,11 @@ GRID = "#e1e0d9"
 EDGE = "#c3c2b7"
 SURFACE = "#fcfcfb"
 MASK = "#e34948"  # outline of a ground-truth defect mask
+
+# One hue from light to dark for magnitudes (feature maps, anomaly maps): white = 0, dark blue =
+# high. The same blue scale as the Stage 1 figures; the red mask outline stands out on it.
+SEQUENTIAL_CMAP = LinearSegmentedColormap.from_list(
+    "sequential_blue", ["#fcfcfb", "#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
 
 
 def apply_style() -> None:

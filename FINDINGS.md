@@ -145,3 +145,129 @@ validation. The CNN's lead holds: 3.6 points on test, 3.5 on validation.
 - **Padding and empty corners create edges that are not in the image.** Both matter for
   defects near the border: 232 of the 1,258 MVTec defects lie at least partly in the outer 6.25%
   band of the image (Stage 0).
+
+## Stage 2: baseline anomaly detector, a convolutional autoencoder
+
+Source: `notebooks/02_autoencoder.ipynb` (run on 2026-11-27). Result files: `results/stage2_split.csv`,
+`stage2_mask_check.csv`, `stage2_metric_baselines.csv`, `stage2_autoencoder_history.csv`,
+`stage2_autoencoder_bottle.csv`, `stage2_autoencoder_bottle_by_type.csv`, `stage2_autoencoder.csv`,
+`stage2_autoencoder_test_scores.csv`, `stage2_autoencoder_by_type.csv`,
+`stage2_darkness_reference.csv`, `stage2_official_check.csv`.
+
+### Setup
+
+- **Validation split** (decided at the start of Stage 2): a fixed, seeded 10% of each category's
+  good training images is held out for early stopping (and for thresholds in Stage 4). The test
+  set is used only to measure.
+
+  | category | train good | val good | test good | test defective |
+  |---|---|---|---|---|
+  | bottle | 188 | 21 | 20 | 63 |
+  | screw | 288 | 32 | 41 | 119 |
+  | transistor | 192 | 21 | 60 | 40 |
+  | carpet | 252 | 28 | 28 | 89 |
+  | grid | 238 | 26 | 21 | 57 |
+  | total | 1,158 | 128 | 170 | 368 |
+
+- **Images and masks at 256 × 256.** Masks are shrunk by area averaging; a pixel is defect if at
+  least half of its area was defect. No mask became empty, the smallest defect still covers 65
+  pixels (screw), and the median defect area changes by 0.3% to 1.3% per category (extremes
+  −2.1% and +6.4%).
+- **Model:** a convolutional autoencoder written from scratch. Encoder: 5 strided convolutions
+  (256 → 8 px), then a bottleneck of 8 × 8 × 32 numbers (1% of the input). Decoder: 5
+  transposed convolutions, sigmoid output. Loss: mean squared error. Adam, learning rate 0.001,
+  batch 16, at most 400 epochs, early stopping after 30 epochs without improvement on the
+  validation loss. One model per category, one seed.
+- **Anomaly map:** squared error between photo and rebuild, averaged over the colour channels,
+  blurred with a Gaussian (σ = 4 px). **Image score:** the highest value of the map.
+- All settings are in `config.yaml` and were fixed before any test result was seen.
+
+### Results
+
+| category | image AUROC | pixel AUROC | PRO | random image AUROC | epochs (best) | training time |
+|---|---|---|---|---|---|---|
+| bottle | 0.926 | 0.889 | 0.737 | 0.544 | 400 (391) | 588 s |
+| screw | 0.849 | 0.981 | 0.926 | 0.531 | 223 (193) | 524 s |
+| transistor | 0.612 | 0.785 | 0.648 | 0.533 | 230 (200) | 370 s |
+| carpet | 0.620 | 0.872 | 0.600 | 0.455 | 133 (103) | 284 s |
+| grid | 0.997 | 0.991 | 0.978 | 0.567 | 244 (214) | 495 s |
+| **mean** | **0.801** | **0.904** | **0.778** | 0.526 | | 2,260 s in total |
+
+- Random maps score a pixel AUROC of 0.499–0.502 and a PRO of 0.148–0.154. For PRO, "no better
+  than random" means about 0.15, not 0.5.
+- Random image AUROC ranges from 0.455 to 0.567: with 78 to 160 test images per category, chance
+  alone moves image AUROC by a few hundredths.
+- Inference (one image at a time on the Apple GPU: rebuild, map and score): 3.8 to 5.3 ms per
+  image in the saved run. The time changes from run to run; the same bottle model took 3.9 ms in
+  section 3 and 5.3 ms in section 4 of the same run.
+
+**Model-free reference.** The darkness of each pixel (1 − brightness, blurred with the same
+σ = 4), with no model and no training. This reference was added after we looked at the screw
+heatmaps. No setting was changed because of it.
+
+| category | image AUROC | pixel AUROC | PRO |
+|---|---|---|---|
+| bottle | 0.411 | 0.717 | 0.169 |
+| screw | 0.242 | 0.904 | 0.682 |
+| transistor | 0.358 | 0.597 | 0.206 |
+| carpet | 0.722 | 0.695 | 0.517 |
+| grid | 0.280 | 0.679 | 0.403 |
+
+### What we found
+
+1. **The category decides more than anything else.** Grid, a regular texture, is almost
+   perfect (image AUROC 0.997, PRO 0.978). Transistor (0.612) and carpet (0.620) are not far
+   above random. The mean (0.801) hides this, so every category is reported.
+2. **Squared error sees brightness differences.** On bottle, small bright splinters are found
+   (broken_small: image AUROC 0.991 against the good images, 21 of 22 images above every good
+   image). Large breaks are mostly found too (broken_large: 0.972, 17 of 20). Dark dirt on the
+   dark bottle bottom is not (contamination: 0.814, 10 of 21).
+3. **Worst defect types:** carpet metal_contamination (0.435), transistor damaged_case (0.467)
+   and carpet color (0.523). Not one damaged_case or color image scores above every good image.
+   All five grid types reach 0.987 to 1.000.
+4. **Defect size is not the main reason for misses.** Screw defects are the smallest (median 165
+   to 345 px of 65,536) and reach 0.754 to 0.923. Carpet color, cut and hole defects (median
+   1,037 to 2,854 px) reach only 0.523 to 0.786. A likely reason is how well the good images can
+   be rebuilt: carpet's best validation loss (0.00384) is 10 times bottle's (0.00038), so even
+   good carpets have noisy maps (screw 0.00030, transistor 0.00082, grid 0.00093).
+5. **It cannot see what is missing.** transistor misplaced has the largest defects (median 26,582
+   px) and reaches only 0.717. The worst miss is a missing transistor, with an image score of 0.0069.
+   That is lower than every good transistor (0.0150 to 0.0704): an empty board is rebuilt as an
+   empty board.
+6. **The pixel metrics of screw are easier than they look.** The darkness reference alone
+   reaches a pixel AUROC of 0.904 and a PRO of 0.682 on screw. The screw is dark on a bright
+   background and every defect lies on it, so marking the whole screw also marks the defects.
+   On carpet the darkness reference ranks images better than the autoencoder (image AUROC 0.722
+   vs 0.620). In the other four categories its image AUROC is below random (0.242 to 0.411).
+7. **Training.** Early stopping ended four of the five trainings. Bottle reached the 400-epoch
+   limit with its best epoch at 391. Carpet overfits after epoch 103: its training loss keeps
+   falling (0.00278 → 0.00228 at epoch 133) while the validation loss rises (0.00384 → 0.00406).
+
+### Our metric code against MVTec's official evaluation script
+
+The official script (version 1.0, BSD licence, downloaded on 2026-11-27 from the MVTec AD website)
+computes image AUROC and PRO up to FPR 0.3; it does not compute pixel AUROC. It was run once,
+outside the notebook. Its two extra packages (`tifffile`, `tqdm`) were installed in a separate
+folder, not in the project environment. The script ran unchanged except for its file lookup:
+macOS ignores upper and lower case in file names, so it found each map twice and stopped, and it
+was told to look for `.tiff` only.
+
+- **Same 256 × 256 maps and masks in both codes:** the largest difference is 2e-16 for image
+  AUROC and 5e-11 for PRO. The PRO difference comes from rounding (the official script stores
+  false positive rates as 32-bit numbers).
+- **Maps scaled up to the original size (bilinear), against the original masks:** PRO changes by
+  at most 0.0009 (carpet 0.6000 → 0.6009). Image AUROC is unchanged for bottle, transistor and
+  grid, and slightly lower for screw (0.8487 → 0.8481) and carpet (0.6196 → 0.6188).
+- Our 256 × 256 numbers therefore match the official protocol to about the third decimal. They
+  still cannot be compared one-to-one with papers that crop to 224 × 224 (Stage 0).
+
+### What this means for Stage 3
+
+- **The baseline to beat**, per category: the table above. The darkness reference shows where a
+  method has learned little.
+- **Where we expect pretrained features to help** (to be tested): irregular textures (carpet),
+  colour defects and damaged_case, where pixel-by-pixel squared error is too weak. Missing or
+  misplaced parts may stay hard for patch-based methods too (Stage 0, finding 3).
+- **One run per category is one sample.** Differences of a few hundredths in image AUROC can be
+  chance, so Stage 3 comparisons should look at categories and defect types, not only at the
+  mean.

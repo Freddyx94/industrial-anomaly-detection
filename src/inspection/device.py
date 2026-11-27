@@ -20,6 +20,18 @@ def get_device() -> torch.device:
     return torch.device("cpu")
 
 
+def synchronize(device: torch.device) -> None:
+    """Wait until the GPU has finished all queued work.
+
+    Why: GPU calls return before the work is done, so a timer stopped without waiting measures
+    only how long it took to queue the work. Call this before reading the clock.
+    """
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    elif device.type == "mps":
+        torch.mps.synchronize()
+
+
 def set_seed(seed: int) -> None:
     """Seed Python, NumPy and PyTorch.
 

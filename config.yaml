@@ -9,6 +9,7 @@ paths:
   models_dir: models           # trained weights (git-ignored)
   results_dir: results         # metric tables (CSV), committed
   figures_dir: docs/images     # a few README figures, committed with dataset credit
+  mlflow_dir: mlruns           # MLflow runs: mlflow.db + artifacts/ (git-ignored)
 
 dataset:
   # Object vs texture split as in the MVTec AD paper (Bergmann et al., 2019).
@@ -28,3 +29,23 @@ image:
   # would cut part of 232 of 1,258 defects and remove one completely (FINDINGS.md). Cost: about
   # 30% more compute than 224 x 224. Set to 224 only to reproduce papers that crop.
   crop: null
+  # Masks are shrunk by area averaging; a model pixel is a defect pixel if at least this share
+  # of its area is defect. Checked in notebooks/02: no mask of our 5 categories becomes empty.
+  mask_threshold: 0.5
+
+split:
+  # Decided at the start of Stage 2 (2026-11-26): a fixed, seeded 10% of each category's
+  # train/good images is held out as validation images (early stopping now, thresholds in
+  # Stage 4). The test set is never used for training, tuning or thresholds.
+  validation_fraction: 0.1
+
+autoencoder:
+  # Stage 2 baseline. Fixed on 2026-11-27, before any test result was seen: choosing these by
+  # test results would be tuning on the test set.
+  channels: [32, 64, 128, 256, 256]  # 5 encoder steps, each halves the size: 256 -> 8 px
+  latent_channels: 32                # bottleneck 8 x 8 x 32 = 2,048 numbers, 1% of the input
+  batch_size: 16
+  learning_rate: 0.001               # Adam
+  max_epochs: 400
+  patience: 30                       # early stopping on the validation loss (good images)
+  smoothing_sigma: 4                 # Gaussian blur of the error map, in pixels

@@ -15,3 +15,5 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Inside MLflow's database code (not ours); nothing we can fix.
+filterwarnings = ["ignore:The ``noload`` loader strategy:DeprecationWarning"]

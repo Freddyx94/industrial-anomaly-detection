@@ -1,0 +1,7 @@
+category,train good,val good,test good,test defective
+bottle,188,21,20,63
+screw,288,32,41,119
+transistor,192,21,60,40
+carpet,252,28,28,89
+grid,238,26,21,57
+total,1158,128,170,368
