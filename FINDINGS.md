@@ -246,9 +246,10 @@ heatmaps. No setting was changed because of it.
 ### Our metric code against MVTec's official evaluation script
 
 The official script (version 1.0, BSD licence, downloaded on 2026-11-27 from the MVTec AD website)
-computes image AUROC and PRO up to FPR 0.3; it does not compute pixel AUROC. It was run once,
-outside the notebook. Its two extra packages (`tifffile`, `tqdm`) were installed in a separate
-folder, not in the project environment. The script ran unchanged except for its file lookup:
+computes image AUROC and PRO up to FPR 0.3; it does not compute pixel AUROC. It is run outside
+the notebook with `scripts/check_official_metrics.py` (setup steps at the top of that file). Its
+two extra packages (`tifffile`, `tqdm`) sit in a separate folder under `data/`, not in the
+project environment. The official script runs unchanged except for its file lookup:
 macOS ignores upper and lower case in file names, so it found each map twice and stopped, and it
 was told to look for `.tiff` only.
 
@@ -263,8 +264,9 @@ was told to look for `.tiff` only.
 
 ### What this means for Stage 3
 
-- **The baseline to beat**, per category: the table above. The darkness reference shows where a
-  method has learned little.
+- **The baseline to beat**, per category: the table above.
+- **Decision (2026-11-27): every Stage 3 results table also reports the darkness reference**,
+  next to random. It shows where a method has learned little.
 - **Where we expect pretrained features to help** (to be tested): irregular textures (carpet),
   colour defects and damaged_case, where pixel-by-pixel squared error is too weak. Missing or
   misplaced parts may stay hard for patch-based methods too (Stage 0, finding 3).

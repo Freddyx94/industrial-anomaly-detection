@@ -10,6 +10,9 @@ paths:
   results_dir: results         # metric tables (CSV), committed
   figures_dir: docs/images     # a few README figures, committed with dataset credit
   mlflow_dir: mlruns           # MLflow runs: mlflow.db + artifacts/ (git-ignored)
+  # Only for scripts/check_official_metrics.py (git-ignored, see the setup steps in that script):
+  official_eval_dir: data/mvtec_ad_evaluation          # MVTec's official evaluation code
+  official_eval_packages: data/official_eval_packages  # its two extra packages, tifffile and tqdm
 
 dataset:
   # Object vs texture split as in the MVTec AD paper (Bergmann et al., 2019).
