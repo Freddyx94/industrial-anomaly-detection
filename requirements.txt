@@ -1,6 +1,7 @@
 # Python 3.11. Exact versions so results can be reproduced.
 # Install: python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
-# Later stages add FAISS, FastAPI, Streamlit (asked for first).
+# Later stages add FastAPI, Streamlit (asked for first). No FAISS: nearest neighbours in plain
+# PyTorch (decided in Stage 3).
 
 # Deep learning
 torch==2.15.0

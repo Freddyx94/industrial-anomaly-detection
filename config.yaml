@@ -10,6 +10,7 @@ paths:
   results_dir: results         # metric tables (CSV), committed
   figures_dir: docs/images     # a few README figures, committed with dataset credit
   mlflow_dir: mlruns           # MLflow runs: mlflow.db + artifacts/ (git-ignored)
+  pretrained_dir: models/pretrained  # ImageNet weights downloaded from torchvision (git-ignored)
   # Only for scripts/check_official_metrics.py (git-ignored, see the setup steps in that script):
   official_eval_dir: data/mvtec_ad_evaluation          # MVTec's official evaluation code
   official_eval_packages: data/official_eval_packages  # its two extra packages, tifffile and tqdm
@@ -52,3 +53,18 @@ autoencoder:
   max_epochs: 400
   patience: 30                       # early stopping on the validation loss (good images)
   smoothing_sigma: 4                 # Gaussian blur of the error map, in pixels
+
+patchcore:
+  # Stage 3a. Fixed on 2026-11-27 from the PatchCore paper (Roth et al., CVPR 2022), before any
+  # Stage 3 result was seen. The ablation in notebooks/03 varies layers and coreset size, but it
+  # is never used to choose these settings: choosing by test results would be tuning on the test set.
+  backbones: [wide_resnet50_2, resnet18]  # torchvision names; ImageNet weights IMAGENET1K_V1
+  layers: [layer2, layer3]     # middle layers: local detail plus some context, less ImageNet-specific
+  neighbourhood: 3             # each patch feature is averaged with its 3 x 3 neighbours
+  coreset_fraction: 0.1        # the memory bank keeps 10% of the good training patches
+  coreset_projection_dim: 128  # random projection, only to speed up choosing the coreset
+  smoothing_sigma: 4           # Gaussian blur of the upsampled anomaly map, as in Stage 2
+  # Patch score = distance to the nearest patch in the memory bank. Image score = the highest
+  # value of the anomaly map, as in Stage 2 and MVTec's official script (the paper adds a small
+  # reweighting step; we leave it out to keep the method simple). Memory bank from the "train"
+  # subset only: the validation images stay unseen for the Stage 4 thresholds.
