@@ -2,7 +2,9 @@
 
 import torch
 
-from inspection.patchcore import anomaly_maps, combine_layers, nearest_neighbours, to_patches
+from inspection.features import load_backbone
+from inspection.patchcore import (PatchCore, anomaly_maps, combine_layers, greedy_coreset,
+                                  load_memory_bank, nearest_neighbours, save_memory_bank, to_patches)
 
 CPU = torch.device("cpu")
 
@@ -65,3 +67,70 @@ def test_anomaly_map_size_and_constant_scores() -> None:
     maps = anomaly_maps(torch.full((2, 4, 4), 3.0), size=32, sigma=2, device=CPU)
     assert maps.shape == (2, 32, 32)
     torch.testing.assert_close(maps, torch.full((2, 32, 32), 3.0))
+
+
+def test_greedy_coreset_by_hand() -> None:
+    """Points 0, 1, 2 and 10; keep 2. Whatever the random start, greedy keeps the far point 10
+    (or starts there and then takes 0), so every point is within 2 of a kept one. A random pair
+    such as {0, 1} would leave 10 at distance 9."""
+    points = torch.tensor([[0.0], [1.0], [2.0], [10.0]])
+    for seed in range(10):
+        chosen = greedy_coreset(points, 2, CPU, seed=seed)
+        coverage, _ = nearest_neighbours(points, points[chosen], CPU)
+        assert coverage.max() <= 2.0
+
+
+def test_greedy_coreset_returns_distinct_rows_with_projection() -> None:
+    patches = torch.randn(500, 64, generator=torch.Generator().manual_seed(2))
+    chosen = greedy_coreset(patches, 50, CPU, projection_dim=8, seed=0)
+    assert chosen.shape == (50,)
+    assert len(set(chosen.tolist())) == 50
+
+
+def test_greedy_coreset_keeps_a_small_far_group() -> None:
+    """A dense group of 950 points and a small far group of 50: greedy keeps points of both."""
+    g = torch.Generator().manual_seed(3)
+    patches = torch.cat([torch.randn(950, 2, generator=g), 20 + torch.randn(50, 2, generator=g)])
+    chosen = greedy_coreset(patches, 20, CPU, seed=0)
+    assert (chosen >= 950).any() and (chosen < 950).any()
+    coverage, _ = nearest_neighbours(patches, patches[chosen], CPU)
+    assert coverage.max() < 3.0
+
+
+def _tiny_model() -> PatchCore:
+    torch.manual_seed(0)
+    backbone = load_backbone("resnet18", weights_dir=None, device=CPU)  # random weights, no download
+    return PatchCore(backbone, ["layer2", "layer3"], neighbourhood=3, sigma=1, image_size=64, device=CPU)
+
+
+def test_patchcore_scores_a_training_image_zero_with_the_full_bank() -> None:
+    """With coreset_fraction 1.0 every training patch is in the bank, so a training image gets
+    distance 0 everywhere: map and score 0. A new image scores higher."""
+    g = torch.Generator().manual_seed(0)
+    train = torch.randint(0, 256, (3, 3, 64, 64), dtype=torch.uint8, generator=g)
+    model = _tiny_model()
+    info = model.fit(train, coreset_fraction=1.0, projection_dim=None, seed=0)
+    assert info["all_patches"] == info["bank_patches"] == 3 * 8 * 8  # 64 px -> 8 x 8 layer2 grid
+    maps, scores = model.predict(train[:1])
+    assert maps.shape == (1, 64, 64)
+    assert scores.item() == 0.0
+    _, new_score = model.predict(torch.randint(0, 256, (1, 3, 64, 64), dtype=torch.uint8, generator=g))
+    assert new_score.item() > 0
+
+
+def test_patchcore_batches_give_the_same_maps() -> None:
+    g = torch.Generator().manual_seed(1)
+    images = torch.randint(0, 256, (5, 3, 64, 64), dtype=torch.uint8, generator=g)
+    model = _tiny_model()
+    model.fit(images[:3], coreset_fraction=0.5, projection_dim=8, seed=0)
+    torch.testing.assert_close(model.predict(images, batch_size=2)[0], model.predict(images, batch_size=5)[0])
+
+
+def test_memory_bank_is_reused_only_with_the_same_settings(tmp_path) -> None:
+    bank, settings = torch.rand(4, 3), {"backbone": "resnet18", "train_images": ["a.png", "b.png"]}
+    save_memory_bank(tmp_path / "bank.pt", bank, settings, {"bank_patches": 4})
+    saved = load_memory_bank(tmp_path / "bank.pt", settings)
+    torch.testing.assert_close(saved["memory_bank"], bank)
+    assert saved["info"] == {"bank_patches": 4}
+    assert load_memory_bank(tmp_path / "bank.pt", {**settings, "train_images": ["a.png"]}) is None
+    assert load_memory_bank(tmp_path / "missing.pt", settings) is None

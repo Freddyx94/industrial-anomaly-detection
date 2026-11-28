@@ -11,6 +11,8 @@ nearest stored patch is its anomaly score. Nothing is trained: the memory bank i
 import math
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
@@ -108,6 +110,42 @@ def seconds_per_image(score_one: Callable[[torch.Tensor], torch.Tensor], images:
 
 
 @torch.no_grad()
+def greedy_coreset(patches: torch.Tensor, size: int, device: torch.device,
+                   projection_dim: int | None = None, seed: int = 0) -> torch.Tensor:
+    """Indices of `size` rows of patches, chosen so that every row has a close chosen row.
+
+    Greedy farthest-point selection: start with one random row, then repeatedly add the row
+    that is farthest from all rows chosen so far. Why not a random sample: most patches are
+    common (background, plain surfaces), so a random 10% keeps many near-copies of those and
+    may drop rare but normal patches, which would then look unusual at test time. The greedy
+    choice spreads the chosen rows over everything that occurs, rare patches included.
+
+    projection_dim: if set, distances are measured after multiplying the rows by a fixed random
+    matrix down to this many numbers. Random projections keep distances roughly the same
+    (Johnson-Lindenstrauss), and the selection gets much cheaper. Only the choice uses the
+    projection; the caller keeps the chosen rows with all their numbers.
+    """
+    generator = torch.Generator().manual_seed(seed)
+    x = patches.to(device)
+    if projection_dim is not None and projection_dim < x.shape[1]:
+        projection = torch.randn(x.shape[1], projection_dim, generator=generator)
+        x = x @ (projection / math.sqrt(projection_dim)).to(device)
+    first = int(torch.randint(len(x), (1,), generator=generator))
+    chosen = torch.empty(size, dtype=torch.long, device=device)
+    chosen[0] = first
+    # Squared distance of every row to its nearest chosen row, updated after each choice.
+    # |x - c|^2 = |x|^2 - 2 x.c + |c|^2: one matrix-vector product per step, 6 times faster on the
+    # Apple GPU than subtracting c from every row (measured: 1.2 vs 7 ms per step, same choices).
+    x_sq = (x ** 2).sum(dim=1)
+    nearest = x_sq - 2 * (x @ x[first]) + x_sq[first]
+    for i in range(1, size):
+        farthest = nearest.argmax()  # stays on the device: no waiting for the GPU in the loop
+        chosen[i] = farthest
+        nearest = torch.minimum(nearest, x_sq - 2 * (x @ x[farthest]) + x_sq[farthest])
+    return chosen.cpu()
+
+
+@torch.no_grad()
 def anomaly_maps(patch_scores: torch.Tensor, size: int, sigma: float,
                  device: torch.device) -> torch.Tensor:
     """Patch scores (N, h, w) -> anomaly maps (N, size, size) on the CPU.
@@ -122,3 +160,81 @@ def anomaly_maps(patch_scores: torch.Tensor, size: int, sigma: float,
         kernel = 2 * math.ceil(3 * sigma) + 1  # odd, covers +-3 sigma
         x = gaussian_blur(x, kernel_size=[kernel, kernel], sigma=[sigma, sigma])
     return x[:, 0].cpu()
+
+
+@dataclass
+class PatchCore:
+    """The steps of notebooks/03 sections 2 and 3 in one object: a pretrained backbone, the
+    fixed settings and, after fit(), the memory bank (a greedy coreset of the good patches).
+
+    Why a class: the backbone, the settings and the bank always belong together; scoring with
+    the bank of another backbone or other layers would give meaningless distances.
+    """
+    backbone: nn.Module
+    layers: list[str]
+    neighbourhood: int
+    sigma: float
+    image_size: int
+    device: torch.device
+    memory_bank: torch.Tensor | None = None  # (patches, numbers per patch), on the device
+
+    def fit(self, images: torch.Tensor, coreset_fraction: float, projection_dim: int | None,
+            seed: int) -> dict:
+        """Build the memory bank from good images; returns sizes and times (seconds)."""
+        start = time.perf_counter()
+        patches = to_patches(patch_features(self.backbone, images, self.layers, self.neighbourhood,
+                                            self.device)).to(self.device)
+        synchronize(self.device)
+        feature_seconds = time.perf_counter() - start
+        size = max(1, int(len(patches) * coreset_fraction))
+        start = time.perf_counter()
+        chosen = greedy_coreset(patches, size, self.device, projection_dim, seed)
+        synchronize(self.device)
+        self.memory_bank = patches[chosen.to(self.device)]
+        return {"all_patches": len(patches), "bank_patches": size, "feature_seconds": feature_seconds,
+                "coreset_seconds": time.perf_counter() - start}
+
+    @torch.no_grad()
+    def patch_distances(self, images: torch.Tensor, batch_size: int = 32
+                        ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Distance of every patch to its nearest memory-bank patch, and that patch's row in the
+        bank, as grids (images, h, w) on the CPU. In batches, to keep memory small."""
+        if self.memory_bank is None:
+            raise RuntimeError("call fit() or set memory_bank first")
+        distances, indices = [], []
+        for start in range(0, len(images), batch_size):
+            features = patch_features(self.backbone, images[start:start + batch_size], self.layers,
+                                      self.neighbourhood, self.device)
+            n, _, h, w = features.shape
+            d, i = nearest_neighbours(to_patches(features), self.memory_bank, self.device)
+            distances.append(d.view(n, h, w))
+            indices.append(i.view(n, h, w))
+        return torch.cat(distances), torch.cat(indices)
+
+    def predict(self, images: torch.Tensor, batch_size: int = 32) -> tuple[torch.Tensor, torch.Tensor]:
+        """Anomaly maps (N, image_size, image_size) and image scores (N,) for uint8 images.
+        Image score = highest value of the map, as in Stage 2 and MVTec's official script."""
+        distances, _ = self.patch_distances(images, batch_size)
+        maps = anomaly_maps(distances, self.image_size, self.sigma, self.device)
+        return maps, maps.flatten(1).amax(dim=1)
+
+
+def save_memory_bank(path: Path, memory_bank: torch.Tensor, settings: dict, info: dict) -> None:
+    """Save a memory bank with the settings and images it was built from (CPU copy, so it also
+    loads on a machine without a GPU)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"memory_bank": memory_bank.cpu(), "settings": settings, "info": info}, path)
+
+
+def load_memory_bank(path: Path, settings: dict) -> dict | None:
+    """The saved memory bank, but only if it was built with exactly these settings (backbone,
+    layers, coreset, seed, image size, list of training images); otherwise None, and the caller
+    builds it again. As for the Stage 2 checkpoints: a changed setting never reuses an old bank."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    saved = torch.load(path, weights_only=True)  # weights_only: plain data, no code
+    if not isinstance(saved, dict) or saved.get("settings") != settings:
+        return None
+    return saved
