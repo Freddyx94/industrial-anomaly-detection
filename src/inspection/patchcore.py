@@ -49,13 +49,32 @@ def combine_layers(maps: list[torch.Tensor], neighbourhood: int) -> torch.Tensor
 
 @torch.no_grad()
 def patch_features(model: nn.Module, images: torch.Tensor, layers: list[str], neighbourhood: int,
-                   device: torch.device, batch_size: int = 32) -> torch.Tensor:
-    """Patch features (N, D, h, w) on the CPU for uint8 images, computed on the device in batches."""
+                   device: torch.device, batch_size: int = 32, pad: int = 0) -> torch.Tensor:
+    """Patch features (N, D, h, w) on the CPU for uint8 images, computed on the device in batches.
+
+    pad: if > 0, each image is first extended by `pad` pixels on every side by mirroring its own
+    edge (reflection padding), and the feature grid is then cut back to the positions of the
+    original image. Why: at the image edge, the network's convolutions fill missing neighbours
+    with zeros, so edge patches look unlike any place inside a product. With mirrored content
+    around the image, the zeros are `pad` pixels farther out. The grid (h, w) and the meaning of
+    each position stay the same as with pad=0, so maps and masks still line up.
+    """
     out = []
     for start in range(0, len(images), batch_size):
         x = to_imagenet_input(images[start:start + batch_size], device)
+        if pad > 0:
+            x = F.pad(x, (pad, pad, pad, pad), mode="reflect")
         maps = stage_outputs(model, x, layers)
-        out.append(combine_layers([maps[layer] for layer in layers], neighbourhood).cpu())
+        features = combine_layers([maps[layer] for layer in layers], neighbourhood)
+        if pad > 0:
+            # Every layer's grid must start exactly at the original image's corner: pad has to be
+            # a whole number of steps of the coarsest layer (e.g. 32 px = 2 steps of 16 px).
+            coarsest_step = x.shape[-1] // maps[layers[-1]].shape[-1]
+            if pad % coarsest_step != 0:
+                raise ValueError(f"pad={pad} must be a multiple of {coarsest_step} px for layers {layers}")
+            crop = pad // (x.shape[-1] // features.shape[-1])  # pad in grid positions of the finest layer
+            features = features[..., crop:features.shape[-2] - crop, crop:features.shape[-1] - crop]
+        out.append(features.cpu())
     return torch.cat(out)
 
 
@@ -177,13 +196,14 @@ class PatchCore:
     image_size: int
     device: torch.device
     memory_bank: torch.Tensor | None = None  # (patches, numbers per patch), on the device
+    pad: int = 0  # mirror padding in pixels (see patch_features); the bank must use the same value
 
     def fit(self, images: torch.Tensor, coreset_fraction: float, projection_dim: int | None,
             seed: int) -> dict:
         """Build the memory bank from good images; returns sizes and times (seconds)."""
         start = time.perf_counter()
         patches = to_patches(patch_features(self.backbone, images, self.layers, self.neighbourhood,
-                                            self.device)).to(self.device)
+                                            self.device, pad=self.pad)).to(self.device)
         synchronize(self.device)
         feature_seconds = time.perf_counter() - start
         size = max(1, int(len(patches) * coreset_fraction))
@@ -204,7 +224,7 @@ class PatchCore:
         distances, indices = [], []
         for start in range(0, len(images), batch_size):
             features = patch_features(self.backbone, images[start:start + batch_size], self.layers,
-                                      self.neighbourhood, self.device)
+                                      self.neighbourhood, self.device, pad=self.pad)
             n, _, h, w = features.shape
             d, i = nearest_neighbours(to_patches(features), self.memory_bank, self.device)
             distances.append(d.view(n, h, w))

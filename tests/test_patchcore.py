@@ -1,10 +1,13 @@
 """PatchCore pieces on tiny hand-made tensors (CPU, no pretrained weights)."""
 
+import pytest
 import torch
+from torch import nn
 
 from inspection.features import load_backbone
 from inspection.patchcore import (PatchCore, anomaly_maps, combine_layers, greedy_coreset,
-                                  load_memory_bank, nearest_neighbours, save_memory_bank, to_patches)
+                                  load_memory_bank, nearest_neighbours, patch_features,
+                                  save_memory_bank, to_patches)
 
 CPU = torch.device("cpu")
 
@@ -97,18 +100,60 @@ def test_greedy_coreset_keeps_a_small_far_group() -> None:
     assert coverage.max() < 3.0
 
 
+class _BlockNet(nn.Module):
+    """Stand-in for a ResNet (same attribute names) in which every output position sees only its
+    own square of pixels: kernel = stride, no zero padding. layer2 then has one position per
+    8 x 8 pixels and layer3 one per 16 x 16, as in a real ResNet, but nothing leaks across blocks."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        torch.manual_seed(0)
+        self.conv1 = nn.Conv2d(3, 4, kernel_size=2, stride=2)
+        self.bn1, self.relu, self.maxpool = nn.Identity(), nn.ReLU(), nn.MaxPool2d(2)
+        self.layer1 = nn.Identity()
+        self.layer2 = nn.Conv2d(4, 5, kernel_size=2, stride=2)
+        self.layer3 = nn.Conv2d(5, 6, kernel_size=2, stride=2)
+
+
+def test_mirror_padding_keeps_every_position_in_its_place() -> None:
+    """Pad 16 px and cut the grid back: in a network without zero padding, the layer2 numbers
+    must be exactly the ones of the unpadded image at every position. If the cut were one
+    position off, they would not match. layer3 is enlarged to the layer2 grid by interpolation,
+    which at the outermost positions now also uses the mirrored content, so there only the inner
+    positions must match."""
+    images = torch.randint(0, 256, (2, 3, 64, 64), dtype=torch.uint8, generator=torch.Generator().manual_seed(4))
+    net = _BlockNet()
+    plain = patch_features(net, images, ["layer2", "layer3"], neighbourhood=1, device=CPU)
+    padded = patch_features(net, images, ["layer2", "layer3"], neighbourhood=1, device=CPU, pad=16)
+    assert padded.shape == plain.shape == (2, 5 + 6, 8, 8)
+    torch.testing.assert_close(padded[:, :5], plain[:, :5])  # layer2, all positions
+    torch.testing.assert_close(padded[:, 5:, 1:-1, 1:-1], plain[:, 5:, 1:-1, 1:-1])  # layer3, inner positions
+    assert not torch.allclose(padded[:, 5:, 0], plain[:, 5:, 0])  # the edge row now sees mirrored content
+
+
+def test_mirror_padding_must_fit_the_coarsest_grid() -> None:
+    """8 px is one layer2 step but half a layer3 step: the layer3 grid would no longer start at
+    the image corner, so it is refused."""
+    images = torch.zeros(1, 3, 64, 64, dtype=torch.uint8)
+    with pytest.raises(ValueError, match="multiple of 16"):
+        patch_features(_BlockNet(), images, ["layer2", "layer3"], neighbourhood=1, device=CPU, pad=8)
+
+
 def _tiny_model() -> PatchCore:
     torch.manual_seed(0)
     backbone = load_backbone("resnet18", weights_dir=None, device=CPU)  # random weights, no download
     return PatchCore(backbone, ["layer2", "layer3"], neighbourhood=3, sigma=1, image_size=64, device=CPU)
 
 
-def test_patchcore_scores_a_training_image_zero_with_the_full_bank() -> None:
+@pytest.mark.parametrize("pad", [0, 16])
+def test_patchcore_scores_a_training_image_zero_with_the_full_bank(pad: int) -> None:
     """With coreset_fraction 1.0 every training patch is in the bank, so a training image gets
-    distance 0 everywhere: map and score 0. A new image scores higher."""
+    distance 0 everywhere: map and score 0. A new image scores higher. With mirror padding the
+    grid keeps the size of the original image (8 x 8 for 64 px)."""
     g = torch.Generator().manual_seed(0)
     train = torch.randint(0, 256, (3, 3, 64, 64), dtype=torch.uint8, generator=g)
     model = _tiny_model()
+    model.pad = pad
     info = model.fit(train, coreset_fraction=1.0, projection_dim=None, seed=0)
     assert info["all_patches"] == info["bank_patches"] == 3 * 8 * 8  # 64 px -> 8 x 8 layer2 grid
     maps, scores = model.predict(train[:1])
