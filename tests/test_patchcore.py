@@ -31,6 +31,23 @@ def test_neighbourhood_average_by_hand() -> None:
     assert out[0, 0] == 2.0  # (0 + 1 + 3 + 4) / 4
 
 
+def test_zero_border_counts_missing_neighbours_as_zeros() -> None:
+    """The same 3 x 3 map with zero_border=True: the corner is now (0 + 1 + 3 + 4) / 9 = 8/9,
+    the middle of the top row (0 + 1 + 2 + 3 + 4 + 5) / 9 = 15/9; the centre stays 4."""
+    m = torch.arange(9.0).view(1, 1, 3, 3)
+    out = combine_layers([m], neighbourhood=3, zero_border=True)[0, 0]
+    torch.testing.assert_close(out[0, 0], torch.tensor(8 / 9))
+    torch.testing.assert_close(out[0, 1], torch.tensor(15 / 9))
+    assert out[1, 1] == 4.0
+
+
+def test_zero_border_changes_only_the_outer_ring_of_one_layer() -> None:
+    m = torch.rand(2, 5, 6, 6, generator=torch.Generator().manual_seed(7))
+    plain, zeros = combine_layers([m], 3), combine_layers([m], 3, zero_border=True)
+    torch.testing.assert_close(zeros[..., 1:-1, 1:-1], plain[..., 1:-1, 1:-1])
+    assert (zeros[..., 0, :] < plain[..., 0, :]).all()  # fewer than 9 real neighbours, divided by 9
+
+
 def test_to_patches_order_is_image_row_column() -> None:
     features = torch.zeros(2, 3, 4, 5)
     features[1, :, 2, 3] = torch.tensor([7.0, 8.0, 9.0])
@@ -145,15 +162,15 @@ def _tiny_model() -> PatchCore:
     return PatchCore(backbone, ["layer2", "layer3"], neighbourhood=3, sigma=1, image_size=64, device=CPU)
 
 
-@pytest.mark.parametrize("pad", [0, 16])
-def test_patchcore_scores_a_training_image_zero_with_the_full_bank(pad: int) -> None:
+@pytest.mark.parametrize(("pad", "zero_border"), [(0, False), (16, False), (0, True)])
+def test_patchcore_scores_a_training_image_zero_with_the_full_bank(pad: int, zero_border: bool) -> None:
     """With coreset_fraction 1.0 every training patch is in the bank, so a training image gets
     distance 0 everywhere: map and score 0. A new image scores higher. With mirror padding the
     grid keeps the size of the original image (8 x 8 for 64 px)."""
     g = torch.Generator().manual_seed(0)
     train = torch.randint(0, 256, (3, 3, 64, 64), dtype=torch.uint8, generator=g)
     model = _tiny_model()
-    model.pad = pad
+    model.pad, model.zero_border = pad, zero_border
     info = model.fit(train, coreset_fraction=1.0, projection_dim=None, seed=0)
     assert info["all_patches"] == info["bank_patches"] == 3 * 8 * 8  # 64 px -> 8 x 8 layer2 grid
     maps, scores = model.predict(train[:1])

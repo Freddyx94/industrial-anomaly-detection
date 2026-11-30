@@ -23,7 +23,7 @@ from inspection.device import synchronize
 from inspection.features import stage_outputs, to_imagenet_input
 
 
-def combine_layers(maps: list[torch.Tensor], neighbourhood: int) -> torch.Tensor:
+def combine_layers(maps: list[torch.Tensor], neighbourhood: int, zero_border: bool = False) -> torch.Tensor:
     """One feature vector per position of the finest map: (N, C1 + C2 + ..., h, w).
 
     maps: feature maps (N, C, h, w) of several stages, finest first (e.g. layer2, layer3).
@@ -31,6 +31,9 @@ def combine_layers(maps: list[torch.Tensor], neighbourhood: int) -> torch.Tensor
        Why: the vector then describes a slightly larger area, and a good image that is shifted
        by a few pixels still matches the stored patches. At the border only the positions that
        exist are averaged (count_include_pad=False), so border vectors are not pulled to zero.
+       zero_border=True instead divides by the full window, counting missing positions as zeros
+       (as the anomalib library does): border vectors become smaller, and so do their distances,
+       which damps the edge effect on textures (notebooks/03, section 7).
     2. Coarser maps are enlarged to the finest grid (bilinear interpolation), so every position
        has one vector from each stage: local detail (layer2) plus wider context (layer3).
     3. The vectors are joined along the channel dimension.
@@ -40,7 +43,7 @@ def combine_layers(maps: list[torch.Tensor], neighbourhood: int) -> torch.Tensor
     for m in maps:
         if neighbourhood > 1:
             m = F.avg_pool2d(m, kernel_size=neighbourhood, stride=1, padding=neighbourhood // 2,
-                             count_include_pad=False)
+                             count_include_pad=zero_border)
         if m.shape[-2:] != (height, width):
             m = F.interpolate(m, size=(height, width), mode="bilinear", align_corners=False)
         parts.append(m)
@@ -49,7 +52,8 @@ def combine_layers(maps: list[torch.Tensor], neighbourhood: int) -> torch.Tensor
 
 @torch.no_grad()
 def patch_features(model: nn.Module, images: torch.Tensor, layers: list[str], neighbourhood: int,
-                   device: torch.device, batch_size: int = 32, pad: int = 0) -> torch.Tensor:
+                   device: torch.device, batch_size: int = 32, pad: int = 0,
+                   zero_border: bool = False) -> torch.Tensor:
     """Patch features (N, D, h, w) on the CPU for uint8 images, computed on the device in batches.
 
     pad: if > 0, each image is first extended by `pad` pixels on every side by mirroring its own
@@ -58,6 +62,7 @@ def patch_features(model: nn.Module, images: torch.Tensor, layers: list[str], ne
     with zeros, so edge patches look unlike any place inside a product. With mirrored content
     around the image, the zeros are `pad` pixels farther out. The grid (h, w) and the meaning of
     each position stay the same as with pad=0, so maps and masks still line up.
+    zero_border: how the neighbourhood average treats the image border (see combine_layers).
     """
     out = []
     for start in range(0, len(images), batch_size):
@@ -65,7 +70,7 @@ def patch_features(model: nn.Module, images: torch.Tensor, layers: list[str], ne
         if pad > 0:
             x = F.pad(x, (pad, pad, pad, pad), mode="reflect")
         maps = stage_outputs(model, x, layers)
-        features = combine_layers([maps[layer] for layer in layers], neighbourhood)
+        features = combine_layers([maps[layer] for layer in layers], neighbourhood, zero_border)
         if pad > 0:
             # Every layer's grid must start exactly at the original image's corner: pad has to be
             # a whole number of steps of the coarsest layer (e.g. 32 px = 2 steps of 16 px).
@@ -197,6 +202,7 @@ class PatchCore:
     device: torch.device
     memory_bank: torch.Tensor | None = None  # (patches, numbers per patch), on the device
     pad: int = 0  # mirror padding in pixels (see patch_features); the bank must use the same value
+    zero_border: bool = False  # border averaging (see combine_layers); the bank must use the same value
 
     def fit(self, images: torch.Tensor, coreset_fraction: float, projection_dim: int | None,
             seed: int, selection: str = "greedy") -> dict:
@@ -210,7 +216,8 @@ class PatchCore:
             raise ValueError(f"selection must be 'greedy' or 'random', not {selection!r}")
         start = time.perf_counter()
         patches = to_patches(patch_features(self.backbone, images, self.layers, self.neighbourhood,
-                                            self.device, pad=self.pad)).to(self.device)
+                                            self.device, pad=self.pad, zero_border=self.zero_border)
+                             ).to(self.device)
         synchronize(self.device)
         feature_seconds = time.perf_counter() - start
         size = max(1, int(len(patches) * coreset_fraction))
@@ -234,7 +241,8 @@ class PatchCore:
         distances, indices = [], []
         for start in range(0, len(images), batch_size):
             features = patch_features(self.backbone, images[start:start + batch_size], self.layers,
-                                      self.neighbourhood, self.device, pad=self.pad)
+                                      self.neighbourhood, self.device, pad=self.pad,
+                                      zero_border=self.zero_border)
             n, _, h, w = features.shape
             d, i = nearest_neighbours(to_patches(features), self.memory_bank, self.device)
             distances.append(d.view(n, h, w))
