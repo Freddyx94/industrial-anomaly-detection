@@ -273,3 +273,171 @@ was told to look for `.tiff` only.
 - **One run per category is one sample.** Differences of a few hundredths in image AUROC can be
   chance, so Stage 3 comparisons should look at categories and defect types, not only at the
   mean.
+
+## Stage 3a: pretrained features, a PatchCore-style detector
+
+Source: `notebooks/03_patchcore.ipynb` (last run on 2026-11-30) and `scripts/check_anomalib.py`
+(run on 2026-11-30). Result files: `results/stage3_bottle_full_bank.csv`,
+`stage3_bottle_coreset.csv`, `stage3_patchcore.csv`, `stage3_patchcore_test_scores.csv`,
+`stage3_comparison.csv`, `stage3_patchcore_by_type.csv`, `stage3_patchcore_border.csv`,
+`stage3_patchcore_mirror_validation.csv`, `stage3_patchcore_mirror_rings.csv`,
+`stage3_patchcore_ablation.csv`, `stage3_patchcore_ablation_test_scores.csv`,
+`stage3_patchcore_ablation_bootstrap.csv`, `stage3_patchcore_ablation_by_type.csv`,
+`stage3_anomalib_agreement.csv`, `stage3_anomalib_metrics.csv`, `stage3_anomalib_scores.csv`,
+`stage3_patchcore_zero_border_validation.csv`.
+
+### Setup
+
+- **Method:** PatchCore (Roth et al., "Towards Total Recall in Industrial Anomaly Detection",
+  CVPR 2022), written by hand in `src/inspection/patchcore.py`. Nothing is trained:
+  1. A network pretrained on ImageNet (torchvision weights) describes every 8 × 8 pixel patch
+     with the features of `layer2` and `layer3`. Each position is averaged with its 3 × 3
+     neighbours, and `layer3` is enlarged to the 32 × 32 grid of `layer2`.
+  2. The **memory bank** holds the patch features of the good training images (the 90% "train"
+     subset; the validation images stay out for Stage 4). It is reduced to 10% by greedy
+     farthest-point selection (the **coreset**; distances measured after a random projection to
+     128 numbers).
+  3. **Patch score:** the Euclidean distance to the nearest patch in the bank. **Anomaly map:** the
+     patch scores enlarged to 256 × 256 (bilinear) and blurred with σ = 4 px. **Image score:** the
+     highest value of the map, as in Stage 2.
+- **Two backbones:** WideResNet-50-2 (1,536 numbers per patch, the paper's backbone) and ResNet-18
+  (384 numbers per patch).
+- All settings were fixed in `config.yaml` on 2026-11-27, from the paper, before any Stage 3
+  result was seen. Unlike the paper, images are not cropped to 224 × 224 (Stage 0 decision).
+- Every table below also reports the darkness reference and random scores (Stage 2 decision).
+
+### Results
+
+**Image AUROC** (test images):
+
+| category | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder (Stage 2) | darkness | random |
+|---|---|---|---|---|---|
+| bottle | 1.000 | 1.000 | 0.926 | 0.411 | 0.544 |
+| screw | 0.889 | 0.959 | 0.849 | 0.242 | 0.531 |
+| transistor | 0.921 | 0.901 | 0.612 | 0.358 | 0.533 |
+| carpet | 0.917 | 0.792 | 0.620 | 0.722 | 0.455 |
+| grid | 0.745 | 0.658 | 0.997 | 0.280 | 0.567 |
+| **mean** | **0.894** | **0.862** | **0.801** | 0.403 | 0.526 |
+
+**PRO** (test images):
+
+| category | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder (Stage 2) | darkness | random |
+|---|---|---|---|---|---|
+| bottle | 0.946 | 0.934 | 0.737 | 0.169 | 0.148 |
+| screw | 0.928 | 0.966 | 0.926 | 0.682 | 0.153 |
+| transistor | 0.934 | 0.907 | 0.648 | 0.206 | 0.150 |
+| carpet | 0.928 | 0.907 | 0.600 | 0.517 | 0.150 |
+| grid | 0.840 | 0.824 | 0.978 | 0.403 | 0.154 |
+| **mean** | **0.915** | **0.908** | **0.778** | 0.395 | 0.151 |
+
+**Pixel AUROC**, mean over the five categories: 0.979 (WideResNet-50-2), 0.973 (ResNet-18), 0.904
+(autoencoder), 0.719 (darkness), 0.500 (random). Per category it is between 0.950 and 0.993 for
+PatchCore; only grid is lower than with the autoencoder (0.962 and 0.950 against 0.991).
+
+**Cost** (saved run, one image at a time on the Apple GPU):
+
+- **Scoring:** 37 to 47 ms per image with WideResNet-50-2 (mean 41 ms) and 11 to 14 ms with
+  ResNet-18 (mean 12 ms), against 3.8 to 5.3 ms for the autoencoder. The times change from run to
+  run.
+- **Memory bank:** 118 to 181 MB (WideResNet-50-2) and 30 to 45 MB (ResNet-18).
+- **Building the bank:** 26 to 54 s per category (WideResNet-50-2) and 24 to 49 s (ResNet-18),
+  most of it for choosing the coreset, against 284 to 588 s of autoencoder training.
+- **The coreset loses nothing on bottle:** the full bank (192,512 patches, 1.18 GB, 247 ms per
+  image) and the 10% coreset (19,251 patches, 0.12 GB, 36 ms) both reach image AUROC 1.000,
+  pixel AUROC 0.987 and PRO 0.946 to 0.947 (the random 10% too). The highest good score rises a
+  little with the coreset (1.48 against 1.42) and more with the random 10% (1.65).
+
+### What we found
+
+1. **PatchCore is the better method on average, with both backbones**, and its maps are better
+   in every category except grid (on screw, the PRO of WideResNet-50-2 only matches the
+   autoencoder: 0.928 against 0.926). The largest gains are where the autoencoder failed:
+   transistor (image AUROC 0.612 → 0.921) and carpet (0.620 → 0.917), with PRO rising from about
+   0.6 to above 0.9. As expected in Stage 2, colour defects and damaged cases now work: carpet
+   color 0.523 → 0.961, transistor damaged_case 0.467 → 0.938, carpet metal_contamination
+   0.435 → 0.786 (image AUROC of each type against the good images, WideResNet-50-2).
+2. **Missing or misplaced parts went better than expected:** transistor misplaced reaches 0.918
+   (autoencoder 0.717), although PatchCore does not know *where* in the image a patch lies.
+   The worst transistor miss is still a misplaced part.
+3. **Grid is the exception: the autoencoder wins clearly** (image AUROC 0.997 against 0.745 and
+   0.658; PRO 0.978 against 0.840 and 0.824). All five grid types are PatchCore's hardest (0.694
+   to 0.827 with WideResNet-50-2), while the autoencoder reaches 0.987 to 1.000 on them.
+4. **The bigger backbone is not always better.** ResNet-18 wins on screw (0.959 against 0.889),
+   WideResNet-50-2 on transistor, carpet and grid. ResNet-18 misses carpet's colour defects
+   (0.633 against 0.961).
+5. **Good images get their highest value at the image edge.** On the good validation images,
+   the highest value lies in the outer 16 px (23% of the image) for 100% of carpet and grid
+   images with both backbones, 71% to 76% for transistor, 69% (WideResNet-50-2) and 25%
+   (ResNet-18) for screw, and 0% for bottle. This raises the bar every defect has to beat: on
+   grid (WideResNet-50-2) the median validation score is 2.32, but its highest value away from
+   the edge only 1.62. This is the most likely reason for the weak image AUROC on grid and carpet.
+6. **Two fixes for the edge were tried, judged on validation images only, and neither passed.**
+   Both were chosen after the test results above, so each had to pass a rule on good validation
+   images before any test score: carpet and grid at most 50% edge peaks with both backbones, and
+   no other category more than one image above the original.
+   - **Mirror padding** (the photo extended by mirroring its own edge, 32 or 64 px): the extra
+     distance of the outermost ring over the middle of the image is about halved (grid,
+     WideResNet-50-2: 0.338 → 0.187 and 0.160), but carpet and grid keep 96% to 100% edge peaks.
+     Not passed (2026-11-29).
+   - **Border averaging as in anomalib** (missing neighbours counted as zeros, see finding 8):
+     close, but not passed (2026-11-30). Carpet with WideResNet-50-2 falls to 1 of 28 edge peaks,
+     carpet with ResNet-18 to 43%, grid with WideResNet-50-2 to 46%, but grid with ResNet-18 keeps
+     65%. The objects lose their edge peaks almost completely (screw with WideResNet-50-2 22 → 0
+     of 32, transistor 15 → 1 and 16 → 0 of 21), and good grid images score much lower (median
+     2.32 → 1.38). The price: a defect at the image edge is damped too.
+   - The test images were scored with neither, so the tables above stay the result. The edge
+     effect comes from how the border is handled, in two places: the zero padding inside the
+     network, and our 3 × 3 average at the border.
+7. **Ablation** (WideResNet-50-2, one setting changed at a time, reported only, never used to
+   change the settings; 95% intervals from a paired bootstrap over the test images, 1,000
+   samples):
+   - **The feature layers matter most, in opposite directions.** With `layer2` only, screw
+     rises from 0.889 to 0.957 (difference +0.067, interval +0.018 to +0.123) and improves on all
+     five defect types, while carpet falls from 0.917 to 0.750 (−0.167, interval −0.233 to
+     −0.111) and gets worse on all five (color 0.961 → 0.684). `layer3` only does the opposite
+     (screw 0.816, carpet 0.964) and gives coarser maps. Both layers together give the best mean
+     PRO (0.915, against 0.901 and 0.849).
+   - **How the coreset is chosen matters more than its size.** A random 10% lowers the mean image
+     AUROC by 0.034 (interval −0.059 to −0.007), most on screw and grid. A 1% or 25% greedy
+     coreset changes the mean by +0.011 and +0.007, with intervals that include 0. The 25% bank
+     needs 2.5 times the memory (364 against 146 MB on average) and more than twice the time per
+     image; the 1% bank (15 MB) about half the time, with worse maps on screw (PRO 0.887 against
+     0.928) and grid (0.802 against 0.840).
+   - **No setting changes the edge effect** on carpet and grid (100% edge peaks with every one).
+   - 10 of the 30 intervals do not include 0. Grid's are the widest (78 test images): there,
+     even a difference of 0.1 could be chance.
+
+### Our PatchCore against the anomalib library
+
+anomalib 2.7.1 runs in its own environment (`data/anomalib_venv/`, pinned in
+`scripts/requirements-anomalib.txt`; `.venv` and `requirements.txt` unchanged), from
+`scripts/check_anomalib.py`. Carpet, with exactly our images, training images and torchvision
+WideResNet-50-2 on both sides. The rule was fixed before the run, after reading anomalib's source
+for known differences (border averaging, nearest instead of bilinear enlarging of the map, its own
+coreset, an optional reweighting of the image score).
+
+- **The patch features are identical** (difference 0) away from the border, and everywhere once
+  anomalib averages at the border as we do.
+- **With every training patch in the bank**, all 119,808 patch distances of the 117 test images
+  agree to within a relative difference of 4.0e-5 (rounding).
+- **With each code's own 10% coreset**, the metrics differ by at most 0.006: image AUROC 0.923
+  against our 0.917, pixel AUROC 0.988 against 0.988, PRO 0.931 against 0.928. Both rank the test
+  images almost the same (Spearman correlation 0.996). All three parts of the rule passed.
+- **With anomalib's own border averaging**, carpet reaches image AUROC 0.987 (PRO 0.946), and only
+  1 of 28 good validation images peaks at the edge. This led to the second edge fix in finding 6.
+  Seen on test images after our results, so it changes nothing in our result.
+- anomalib needed 492 and 551 s to choose its coresets, ours 38 s.
+
+### What this means for Stage 3b and Stage 4
+
+- **The unsupervised result to compare with:** PatchCore with WideResNet-50-2, as in the tables
+  above. Stage 3b uses part of the test set for training, so the comparison must use exactly the
+  remaining images; the per-image scores are saved (`results/stage3_patchcore_test_scores.csv`),
+  so PatchCore does not have to be run again.
+- **Where a few labelled defects could help most:** grid (all types), screw's small defects with
+  WideResNet-50-2, and carpet metal_contamination: the weakest spots of PatchCore.
+- **Thresholds (Stage 4):** on carpet and grid, the highest values of good validation images lie
+  at the image edge, so thresholds chosen on them will be set by the edge. A defect in the middle
+  of the image has to beat that.
+- **For new categories** (if all 15 are added at the end), the border handling should be fixed on
+  validation images before any test result: sections 5 and 8 of notebook 03 show it matters.
