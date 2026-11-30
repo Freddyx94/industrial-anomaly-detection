@@ -68,3 +68,26 @@ patchcore:
   # value of the anomaly map, as in Stage 2 and MVTec's official script (the paper adds a small
   # reweighting step; we leave it out to keep the method simple). Memory bank from the "train"
   # subset only: the validation images stay unseen for the Stage 4 thresholds.
+
+classifier:
+  # Stage 3b: "what if we had a few labelled defects?" Fixed on 2026-11-30 (plan agreed with
+  # Saheed), before any Stage 3b result was seen. Not tuned afterwards: the only defect images
+  # left to tune on are the evaluation images.
+  backbone: resnet18           # the same ImageNet network as PatchCore's second backbone
+  train_layers: [layer4]       # main version: the last stage and the new last layer learn
+  frozen_train_layers: []      # comparison: only the new last layer learns
+  defects_per_type: 2          # training defects per defect type, from the test set
+  split_seeds: [0, 1, 2, 3, 4] # five different picks of the training defects
+  epochs: 20                   # fixed: no early stopping (no defect images to stop on)
+  batch_size: 32               # 16 good + 16 defect images per batch
+  head_learning_rate: 0.001    # AdamW; the new last layer starts from random weights
+  backbone_learning_rate: 0.0001  # pretrained weights only need small changes
+  weight_decay: 0.01           # AdamW's default, not tuned
+  # Only changes that good photos already show; chosen by looking at good training images
+  # (2026-11-30). They only move pixels, so they cannot paint a defect.
+  augmentations:
+    bottle: [hflip, vflip, rot90]  # round and centred: any flip or quarter turn is still a bottle
+    screw: [rot90]                 # lies at every angle; no flips (a mirrored thread is left-handed)
+    transistor: []                 # fixed position; a turned transistor is the "misplaced" defect
+    carpet: [hflip, vflip]         # weave has a main direction: flips keep it, quarter turns not
+    grid: [hflip, vflip]           # the same for the mesh
