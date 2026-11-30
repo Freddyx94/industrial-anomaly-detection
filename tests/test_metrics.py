@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from inspection.metrics import auroc, image_auroc, pixel_auroc, pro_auc, pro_curve
+from inspection.metrics import (auroc, image_auroc, paired_bootstrap_auroc_difference, pixel_auroc,
+                                pro_auc, pro_curve)
 
 
 def test_auroc_hand_example() -> None:
@@ -35,6 +36,46 @@ def test_image_and_pixel_auroc_use_all_values() -> None:
     maps = np.array([[[0.1, 0.4]], [[0.35, 0.8]]])  # 2 images of 1 x 2 pixels
     masks = np.array([[[0, 0]], [[1, 1]]], dtype=bool)
     assert pixel_auroc(maps, masks) == pytest.approx(0.75)
+
+
+def test_bootstrap_difference_of_identical_scores_is_zero() -> None:
+    scores, labels = [0.1, 0.4, 0.35, 0.8], [0, 0, 1, 1]
+    assert (paired_bootstrap_auroc_difference(scores, scores, labels, n_resamples=50) == 0).all()
+
+
+def test_bootstrap_perfect_against_reversed_is_always_one() -> None:
+    """Every sample keeps both classes. Perfect scores give AUROC 1 and reversed scores 0 on any
+    sample, repeated images included, so every difference is exactly 1."""
+    differences = paired_bootstrap_auroc_difference([1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [0, 0, 0, 1, 1],
+                                                    n_resamples=50)
+    assert differences.shape == (50,)
+    assert (differences == 1.0).all()
+
+
+def test_bootstrap_hand_example() -> None:
+    """One good image (score 0.5 for both methods) and two defects d1, d2. Method a scores them
+    0.9 and 0.1, method b 0.9 and 0.9. A sample always holds the good image and draws two defects:
+    d1 d1 (chance 1/4): a = 1, b = 1, difference 0;
+    d2 d2 (1/4): a = 0, b = 1, difference -1;
+    one of each (1/2): a = 0.5, b = 1, difference -0.5."""
+    differences = paired_bootstrap_auroc_difference([0.5, 0.9, 0.1], [0.5, 0.9, 0.9], [0, 1, 1],
+                                                    n_resamples=4000, seed=1)
+    assert set(np.unique(differences)) <= {0.0, -0.5, -1.0}
+    assert np.mean(differences == 0.0) == pytest.approx(0.25, abs=0.03)
+    assert np.mean(differences == -0.5) == pytest.approx(0.5, abs=0.03)
+
+
+def test_bootstrap_same_seed_same_samples() -> None:
+    scores_a, scores_b, labels = [0.1, 0.4, 0.35, 0.8, 0.6], [0.2, 0.3, 0.5, 0.7, 0.1], [0, 0, 1, 1, 1]
+    np.testing.assert_array_equal(paired_bootstrap_auroc_difference(scores_a, scores_b, labels, 30, seed=3),
+                                  paired_bootstrap_auroc_difference(scores_a, scores_b, labels, 30, seed=3))
+
+
+def test_bootstrap_needs_one_value_per_image_and_both_classes() -> None:
+    with pytest.raises(ValueError, match="one value per image"):
+        paired_bootstrap_auroc_difference([0.1, 0.2], [0.1], [0, 1])
+    with pytest.raises(ValueError, match="positive and one negative"):
+        paired_bootstrap_auroc_difference([0.1, 0.2], [0.3, 0.4], [1, 1])
 
 
 def _row(values: list[float]) -> np.ndarray:

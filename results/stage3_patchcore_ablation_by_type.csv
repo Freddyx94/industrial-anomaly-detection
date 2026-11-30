@@ -1,0 +1,133 @@
+category,defect_type,variant,images,image_auroc_vs_good
+bottle,broken_large,"main: layer2 + 3, greedy 10%",20,1.0
+bottle,broken_small,"main: layer2 + 3, greedy 10%",22,1.0
+bottle,contamination,"main: layer2 + 3, greedy 10%",21,1.0
+bottle,broken_large,layer2 only,20,1.0
+bottle,broken_small,layer2 only,22,1.0
+bottle,contamination,layer2 only,21,1.0
+bottle,broken_large,layer3 only,20,1.0
+bottle,broken_small,layer3 only,22,1.0
+bottle,contamination,layer3 only,21,1.0
+bottle,broken_large,greedy 1%,20,1.0
+bottle,broken_small,greedy 1%,22,1.0
+bottle,contamination,greedy 1%,21,1.0
+bottle,broken_large,greedy 25%,20,1.0
+bottle,broken_small,greedy 25%,22,1.0
+bottle,contamination,greedy 25%,21,1.0
+bottle,broken_large,random 10%,20,1.0
+bottle,broken_small,random 10%,22,1.0
+bottle,contamination,random 10%,21,1.0
+screw,manipulated_front,"main: layer2 + 3, greedy 10%",24,0.8516260162601627
+screw,scratch_head,"main: layer2 + 3, greedy 10%",24,0.8638211382113821
+screw,scratch_neck,"main: layer2 + 3, greedy 10%",25,0.9795121951219512
+screw,thread_side,"main: layer2 + 3, greedy 10%",23,0.8133616118769883
+screw,thread_top,"main: layer2 + 3, greedy 10%",23,0.9321314952279958
+screw,manipulated_front,layer2 only,24,0.948170731707317
+screw,scratch_head,layer2 only,24,0.9684959349593496
+screw,scratch_neck,layer2 only,25,0.9951219512195122
+screw,thread_side,layer2 only,23,0.8844114528101803
+screw,thread_top,layer2 only,23,0.9830328738069989
+screw,manipulated_front,layer3 only,24,0.8119918699186992
+screw,scratch_head,layer3 only,24,0.8170731707317073
+screw,scratch_neck,layer3 only,25,0.8565853658536585
+screw,thread_side,layer3 only,23,0.7253446447507953
+screw,thread_top,layer3 only,23,0.865323435843054
+screw,manipulated_front,greedy 1%,24,0.8861788617886179
+screw,scratch_head,greedy 1%,24,0.9217479674796748
+screw,scratch_neck,greedy 1%,25,0.9853658536585366
+screw,thread_side,greedy 1%,23,0.848356309650053
+screw,thread_top,greedy 1%,23,0.9512195121951219
+screw,manipulated_front,greedy 25%,24,0.8577235772357723
+screw,scratch_head,greedy 25%,24,0.8689024390243902
+screw,scratch_neck,greedy 25%,25,0.9795121951219512
+screw,thread_side,greedy 25%,23,0.8366914103923648
+screw,thread_top,greedy 25%,23,0.9331919406150583
+screw,manipulated_front,random 10%,24,0.7703252032520326
+screw,scratch_head,random 10%,24,0.823170731707317
+screw,scratch_neck,random 10%,25,0.9297560975609757
+screw,thread_side,random 10%,23,0.711558854718982
+screw,thread_top,random 10%,23,0.8748674443266172
+transistor,bent_lead,"main: layer2 + 3, greedy 10%",10,0.9383333333333334
+transistor,cut_lead,"main: layer2 + 3, greedy 10%",10,0.8883333333333333
+transistor,damaged_case,"main: layer2 + 3, greedy 10%",10,0.9383333333333334
+transistor,misplaced,"main: layer2 + 3, greedy 10%",10,0.9183333333333333
+transistor,bent_lead,layer2 only,10,0.9416666666666667
+transistor,cut_lead,layer2 only,10,0.8683333333333333
+transistor,damaged_case,layer2 only,10,0.9433333333333334
+transistor,misplaced,layer2 only,10,0.9266666666666666
+transistor,bent_lead,layer3 only,10,0.9683333333333334
+transistor,cut_lead,layer3 only,10,0.9233333333333333
+transistor,damaged_case,layer3 only,10,0.9483333333333334
+transistor,misplaced,layer3 only,10,0.9616666666666667
+transistor,bent_lead,greedy 1%,10,0.9516666666666667
+transistor,cut_lead,greedy 1%,10,0.8966666666666666
+transistor,damaged_case,greedy 1%,10,0.94
+transistor,misplaced,greedy 1%,10,0.935
+transistor,bent_lead,greedy 25%,10,0.9433333333333334
+transistor,cut_lead,greedy 25%,10,0.9033333333333333
+transistor,damaged_case,greedy 25%,10,0.945
+transistor,misplaced,greedy 25%,10,0.9266666666666666
+transistor,bent_lead,random 10%,10,0.9316666666666666
+transistor,cut_lead,random 10%,10,0.8916666666666667
+transistor,damaged_case,random 10%,10,0.9266666666666666
+transistor,misplaced,random 10%,10,0.9133333333333333
+carpet,color,"main: layer2 + 3, greedy 10%",19,0.9605263157894737
+carpet,cut,"main: layer2 + 3, greedy 10%",17,0.9873949579831933
+carpet,hole,"main: layer2 + 3, greedy 10%",17,0.9663865546218487
+carpet,metal_contamination,"main: layer2 + 3, greedy 10%",17,0.7857142857142857
+carpet,thread,"main: layer2 + 3, greedy 10%",19,0.8834586466165414
+carpet,color,layer2 only,19,0.6842105263157895
+carpet,cut,layer2 only,17,0.8928571428571429
+carpet,hole,layer2 only,17,0.8781512605042017
+carpet,metal_contamination,layer2 only,17,0.5441176470588235
+carpet,thread,layer2 only,19,0.7556390977443609
+carpet,color,layer3 only,19,0.9981203007518797
+carpet,cut,layer3 only,17,1.0
+carpet,hole,layer3 only,17,0.976890756302521
+carpet,metal_contamination,layer3 only,17,0.9180672268907563
+carpet,thread,layer3 only,19,0.9266917293233082
+carpet,color,greedy 1%,19,0.9755639097744361
+carpet,cut,greedy 1%,17,0.9915966386554622
+carpet,hole,greedy 1%,17,0.9663865546218487
+carpet,metal_contamination,greedy 1%,17,0.884453781512605
+carpet,thread,greedy 1%,19,0.8890977443609023
+carpet,color,greedy 25%,19,0.9680451127819549
+carpet,cut,greedy 25%,17,0.9936974789915967
+carpet,hole,greedy 25%,17,0.9747899159663865
+carpet,metal_contamination,greedy 25%,17,0.8214285714285714
+carpet,thread,greedy 25%,19,0.8984962406015038
+carpet,color,random 10%,19,0.9586466165413534
+carpet,cut,random 10%,17,0.9789915966386554
+carpet,hole,random 10%,17,0.9516806722689075
+carpet,metal_contamination,random 10%,17,0.7962184873949579
+carpet,thread,random 10%,19,0.8872180451127819
+grid,bent,"main: layer2 + 3, greedy 10%",12,0.7063492063492064
+grid,broken,"main: layer2 + 3, greedy 10%",12,0.6944444444444444
+grid,glue,"main: layer2 + 3, greedy 10%",11,0.70995670995671
+grid,metal_contamination,"main: layer2 + 3, greedy 10%",11,0.8268398268398268
+grid,thread,"main: layer2 + 3, greedy 10%",11,0.7965367965367965
+grid,bent,layer2 only,12,0.8293650793650794
+grid,broken,layer2 only,12,0.7023809523809523
+grid,glue,layer2 only,11,0.6233766233766234
+grid,metal_contamination,layer2 only,11,0.6926406926406926
+grid,thread,layer2 only,11,0.6406926406926406
+grid,bent,layer3 only,12,0.7420634920634921
+grid,broken,layer3 only,12,0.8293650793650794
+grid,glue,layer3 only,11,0.6277056277056277
+grid,metal_contamination,layer3 only,11,0.8181818181818182
+grid,thread,layer3 only,11,0.9047619047619048
+grid,bent,greedy 1%,12,0.8095238095238095
+grid,broken,greedy 1%,12,0.746031746031746
+grid,glue,greedy 1%,11,0.6536796536796536
+grid,metal_contamination,greedy 1%,11,0.683982683982684
+grid,thread,greedy 1%,11,0.7705627705627706
+grid,bent,greedy 25%,12,0.7341269841269841
+grid,broken,greedy 25%,12,0.6904761904761905
+grid,glue,greedy 25%,11,0.7186147186147186
+grid,metal_contamination,greedy 25%,11,0.8138528138528138
+grid,thread,greedy 25%,11,0.8008658008658008
+grid,bent,random 10%,12,0.6388888888888888
+grid,broken,random 10%,12,0.5753968253968254
+grid,glue,random 10%,11,0.6320346320346321
+grid,metal_contamination,random 10%,11,0.7012987012987013
+grid,thread,random 10%,11,0.70995670995671

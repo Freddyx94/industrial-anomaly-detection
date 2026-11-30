@@ -199,8 +199,15 @@ class PatchCore:
     pad: int = 0  # mirror padding in pixels (see patch_features); the bank must use the same value
 
     def fit(self, images: torch.Tensor, coreset_fraction: float, projection_dim: int | None,
-            seed: int) -> dict:
-        """Build the memory bank from good images; returns sizes and times (seconds)."""
+            seed: int, selection: str = "greedy") -> dict:
+        """Build the memory bank from good images; returns sizes and times (seconds).
+
+        selection: "greedy" keeps the greedy coreset (the method as fixed in config.yaml);
+        "random" keeps a random sample of the same size instead, only to compare the two in the
+        ablation of notebooks/03 (the same random draw as in its section 3).
+        """
+        if selection not in ("greedy", "random"):
+            raise ValueError(f"selection must be 'greedy' or 'random', not {selection!r}")
         start = time.perf_counter()
         patches = to_patches(patch_features(self.backbone, images, self.layers, self.neighbourhood,
                                             self.device, pad=self.pad)).to(self.device)
@@ -208,7 +215,10 @@ class PatchCore:
         feature_seconds = time.perf_counter() - start
         size = max(1, int(len(patches) * coreset_fraction))
         start = time.perf_counter()
-        chosen = greedy_coreset(patches, size, self.device, projection_dim, seed)
+        if selection == "greedy":
+            chosen = greedy_coreset(patches, size, self.device, projection_dim, seed)
+        else:
+            chosen = torch.randperm(len(patches), generator=torch.Generator().manual_seed(seed))[:size]
         synchronize(self.device)
         self.memory_bank = patches[chosen.to(self.device)]
         return {"all_patches": len(patches), "bank_patches": size, "feature_seconds": feature_seconds,

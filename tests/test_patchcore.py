@@ -163,6 +163,39 @@ def test_patchcore_scores_a_training_image_zero_with_the_full_bank(pad: int) -> 
     assert new_score.item() > 0
 
 
+@pytest.mark.parametrize(("layers", "grid"), [(["layer2"], 8), (["layer3"], 4)])
+def test_patchcore_with_one_layer_uses_that_layers_grid(layers: list[str], grid: int) -> None:
+    """The single-layer variants of the ablation: layer2 has one position per 8 x 8 pixels,
+    layer3 one per 16 x 16 (8 x 8 and 4 x 4 for 64 px). The map is still enlarged to the image."""
+    train = torch.randint(0, 256, (2, 3, 64, 64), dtype=torch.uint8, generator=torch.Generator().manual_seed(6))
+    model = _tiny_model()
+    model.layers = layers
+    info = model.fit(train, coreset_fraction=1.0, projection_dim=None, seed=0)
+    assert info["all_patches"] == 2 * grid * grid
+    maps, scores = model.predict(train[:1])
+    assert maps.shape == (1, 64, 64)
+    assert scores.item() == 0.0
+
+
+def test_random_selection_keeps_training_patches_of_the_coreset_size() -> None:
+    """selection="random": as many rows as the coreset would keep, each one a real training
+    patch (distance 0 to the full set of patches), and the same rows for the same seed."""
+    train = torch.randint(0, 256, (2, 3, 64, 64), dtype=torch.uint8, generator=torch.Generator().manual_seed(5))
+    model, again = _tiny_model(), _tiny_model()
+    info = model.fit(train, coreset_fraction=0.25, projection_dim=None, seed=0, selection="random")
+    again.fit(train, coreset_fraction=0.25, projection_dim=None, seed=0, selection="random")
+    assert info["bank_patches"] == len(model.memory_bank) == int(2 * 8 * 8 * 0.25)
+    torch.testing.assert_close(model.memory_bank, again.memory_bank)
+    all_patches = to_patches(patch_features(model.backbone, train, model.layers, model.neighbourhood, CPU))
+    distance, _ = nearest_neighbours(model.memory_bank, all_patches, CPU)
+    assert distance.max().item() == 0.0
+
+
+def test_unknown_selection_is_refused() -> None:
+    with pytest.raises(ValueError, match="'greedy' or 'random'"):
+        _tiny_model().fit(torch.zeros(1, 3, 64, 64, dtype=torch.uint8), 0.5, None, 0, selection="best")
+
+
 def test_patchcore_batches_give_the_same_maps() -> None:
     g = torch.Generator().manual_seed(1)
     images = torch.randint(0, 256, (5, 3, 64, 64), dtype=torch.uint8, generator=g)

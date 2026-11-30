@@ -1,4 +1,5 @@
-"""Evaluation metrics for anomaly detection: image AUROC, pixel AUROC and PRO.
+"""Evaluation metrics for anomaly detection: image AUROC, pixel AUROC and PRO, plus a paired
+bootstrap that shows whether a difference in image AUROC between two methods could be chance.
 
 Why our own code: these three numbers decide every comparison in this project, so we want to
 understand exactly what they measure. Each function is tested on small hand-calculated examples
@@ -44,6 +45,34 @@ def auroc(scores: np.ndarray, labels: np.ndarray) -> float:
 def image_auroc(image_scores: np.ndarray, image_labels: np.ndarray) -> float:
     """Does the model rank defective images above good ones? One score per image."""
     return auroc(image_scores, image_labels)
+
+
+def paired_bootstrap_auroc_difference(scores_a: np.ndarray, scores_b: np.ndarray, labels: np.ndarray,
+                                      n_resamples: int = 1000, seed: int = 0) -> np.ndarray:
+    """AUROC(scores_a) - AUROC(scores_b) on n_resamples bootstrap samples of the same images.
+
+    Why: with about 100 test images, a few images ranked differently move the AUROC by a few
+    hundredths, so a difference between two methods can be chance. A bootstrap sample draws
+    images with replacement, as many as there are, from the good and from the defective images
+    separately (so every sample keeps both classes, in the original numbers). Both methods are
+    scored on the same sample ("paired"): how hard the drawn images happen to be affects both
+    alike and mostly cancels in the difference. The middle 95% of the returned differences (2.5th
+    to 97.5th percentile) is a rough 95% interval; if it includes 0, the difference could be chance.
+    """
+    scores_a = np.asarray(scores_a, dtype=np.float64).ravel()
+    scores_b = np.asarray(scores_b, dtype=np.float64).ravel()
+    labels = np.asarray(labels).ravel().astype(bool)
+    if not scores_a.shape == scores_b.shape == labels.shape:
+        raise ValueError("scores_a, scores_b and labels need one value per image")
+    good, defective = np.flatnonzero(~labels), np.flatnonzero(labels)
+    if len(good) == 0 or len(defective) == 0:
+        raise ValueError("AUROC needs at least one positive and one negative example")
+    rng = np.random.default_rng(seed)
+    differences = np.empty(n_resamples)
+    for i in range(n_resamples):
+        sample = np.concatenate([rng.choice(good, len(good)), rng.choice(defective, len(defective))])
+        differences[i] = auroc(scores_a[sample], labels[sample]) - auroc(scores_b[sample], labels[sample])
+    return differences
 
 
 def pixel_auroc(anomaly_maps: np.ndarray, masks: np.ndarray) -> float:
