@@ -1,0 +1,6 @@
+check,border,positions,max_relative_difference,rule,passed
+patch features,anomalib's own,rings 3 and inwards,0.0,<= 1e-5,True
+patch features,anomalib's own,rings 0 to 2,0.555555522441864,reported,
+patch features,as ours,rings 3 and inwards,0.0,<= 1e-5,True
+patch features,as ours,rings 0 to 2,0.0,<= 1e-5,True
+"patch distances, full memory bank",as ours,"all 119,808",4.002642890554853e-05,<= 1e-3,True
