@@ -1,5 +1,6 @@
-"""Evaluation metrics for anomaly detection: image AUROC, pixel AUROC and PRO, plus a paired
-bootstrap that shows whether a difference in image AUROC between two methods could be chance.
+"""Evaluation metrics for anomaly detection: image AUROC, pixel AUROC, PRO and the peak hit, plus
+a paired bootstrap that shows whether a difference in image AUROC between two methods could be
+chance.
 
 Why our own code: these three numbers decide every comparison in this project, so we want to
 understand exactly what they measure. Each function is tested on small hand-calculated examples
@@ -146,3 +147,22 @@ def pro_auc(anomaly_maps: np.ndarray, masks: np.ndarray, max_fpr: float = 0.3) -
         x = np.append(x, max_fpr)
         y = np.append(y, y0 + (y1 - y0) * (max_fpr - x0) / (x1 - x0))
     return float(np.trapezoid(y, x) / max_fpr)
+
+
+def peak_in_mask(anomaly_maps: np.ndarray, masks: np.ndarray) -> np.ndarray:
+    """For each defect image: does the highest value of its map lie inside the true defect?
+
+    A simple localisation measure (the "pointing game"): if an inspector looked only at the
+    hottest spot of the map, would they look at the defect? A map with no peak at all (every
+    value equal) points nowhere and counts as a miss. Several pixels sharing the highest value
+    count as a hit if any of them is inside the defect.
+    """
+    maps, masks = np.asarray(anomaly_maps, dtype=float), np.asarray(masks, dtype=bool)
+    if maps.shape != masks.shape or maps.ndim != 3:
+        raise ValueError("maps and masks must both be (N, H, W)")
+    if not masks.any(axis=(1, 2)).all():
+        raise ValueError("every image needs a defect region: the measure is for defect images only")
+    flat_maps, flat_masks = maps.reshape(len(maps), -1), masks.reshape(len(masks), -1)
+    highest = flat_maps.max(axis=1, keepdims=True)
+    has_peak = highest[:, 0] > flat_maps.min(axis=1)
+    return has_peak & ((flat_maps == highest) & flat_masks).any(axis=1)

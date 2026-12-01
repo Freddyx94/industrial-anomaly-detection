@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from inspection.metrics import (auroc, image_auroc, paired_bootstrap_auroc_difference, pixel_auroc,
-                                pro_auc, pro_curve)
+from inspection.metrics import (auroc, image_auroc, paired_bootstrap_auroc_difference, peak_in_mask,
+                                pixel_auroc, pro_auc, pro_curve)
 
 
 def test_auroc_hand_example() -> None:
@@ -132,3 +132,24 @@ def test_pro_perfect_map_is_one() -> None:
 def test_pro_needs_a_defect_region() -> None:
     with pytest.raises(ValueError, match="defect region"):
         pro_auc(np.zeros((1, 2, 2)), np.zeros((1, 2, 2), dtype=bool))
+
+
+def test_peak_in_mask_hand_example() -> None:
+    """Three 2 x 2 defect images, defect in the top-left pixel of each.
+    1: peak 0.9 at the top left -> hit. 2: peak 0.8 at the bottom right -> miss.
+    3: flat map (all 0.5) -> no peak, miss."""
+    maps = np.array([[[0.9, 0.1], [0.2, 0.3]], [[0.1, 0.2], [0.3, 0.8]], [[0.5, 0.5], [0.5, 0.5]]])
+    masks = np.zeros((3, 2, 2), dtype=bool)
+    masks[:, 0, 0] = True
+    assert peak_in_mask(maps, masks).tolist() == [True, False, False]
+
+
+def test_peak_in_mask_shared_peak_counts_if_any_is_inside() -> None:
+    maps = np.array([[[0.9, 0.9], [0.1, 0.1]]])
+    masks = np.array([[[False, True], [False, False]]])
+    assert peak_in_mask(maps, masks).tolist() == [True]
+
+
+def test_peak_in_mask_needs_defect_images() -> None:
+    with pytest.raises(ValueError, match="defect region"):
+        peak_in_mask(np.ones((1, 2, 2)), np.zeros((1, 2, 2), dtype=bool))

@@ -91,3 +91,16 @@ classifier:
     transistor: []                 # fixed position; a turned transistor is the "misplaced" defect
     carpet: [hflip, vflip]         # weave has a main direction: flips keep it, quarter turns not
     grid: [hflip, vflip]           # the same for the mesh
+
+gradcam:
+  # Stage 4. Fixed on 2026-12-01 (plan agreed with Saheed), before any Stage 4 result was seen.
+  layer: layer4   # the stage the main version trained; its map is 8 x 8 (one cell = 32 x 32 px)
+  split: 0        # the main-version classifier of this split is explained (maps, pixel metrics)
+  # Maps keep their raw values (logit units), never rescaled per image: pixel AUROC and PRO
+  # compare values across images, and rescaling would make weak maps look hot.
+
+thresholds:
+  # Stage 4. Fixed on 2026-12-01, before any Stage 4 result. Chosen on good validation images
+  # only (the "val" subset); the test images only show what the threshold does.
+  percentile: 95          # main rule: aims at about 5% of good items rejected
+  strict_percentile: 100  # second line: the highest validation score (no validation image rejected)
