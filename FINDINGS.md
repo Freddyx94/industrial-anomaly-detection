@@ -197,6 +197,11 @@ Source: `notebooks/02_autoencoder.ipynb` (run on 2026-11-27). Result files: `res
   than random" means about 0.15, not 0.5.
 - Random image AUROC ranges from 0.455 to 0.567: with 78 to 160 test images per category, chance
   alone moves image AUROC by a few hundredths.
+- **Later check (Stage 3b):** part of the screw and grid results comes from the photos, not from
+  the defects. MVTec's good test screws and grids are darker than the other photos, and the
+  autoencoder scores darker photos lower. With every test image scaled to the training
+  brightness, screw falls from 0.849 to 0.721 and grid from 0.997 to 0.964, while carpet rises
+  from 0.620 to 0.671. See "The brightness of MVTec's test photos" in Stage 3b.
 - Inference (one image at a time on the Apple GPU: rebuild, map and score): 3.8 to 5.3 ms per
   image in the saved run. The time changes from run to run; the same bottle model took 3.9 ms in
   section 3 and 5.3 ms in section 4 of the same run.
@@ -360,7 +365,9 @@ PatchCore; only grid is lower than with the autoencoder (0.962 and 0.950 against
    (autoencoder 0.717), although PatchCore does not know *where* in the image a patch lies.
    The worst transistor miss is still a misplaced part.
 3. **Grid is the exception: the autoencoder wins clearly** (image AUROC 0.997 against 0.745 and
-   0.658; PRO 0.978 against 0.840 and 0.824). All five grid types are PatchCore's hardest (0.694
+   0.658; PRO 0.978 against 0.840 and 0.824). Stage 3b found that the autoencoder's 0.997 is a
+   little flattered by darker good test photos: 0.964 with the brightness levelled, still far
+   ahead. All five grid types are PatchCore's hardest (0.694
    to 0.827 with WideResNet-50-2), while the autoencoder reaches 0.987 to 1.000 on them.
 4. **The bigger backbone is not always better.** ResNet-18 wins on screw (0.959 against 0.889),
    WideResNet-50-2 on transistor, carpet and grid. ResNet-18 misses carpet's colour defects
@@ -441,3 +448,200 @@ coreset, an optional reweighting of the image score).
   of the image has to beat that.
 - **For new categories** (if all 15 are added at the end), the border handling should be fixed on
   validation images before any test result: sections 5 and 8 of notebook 03 show it matters.
+
+## Stage 3b: a few labelled defects, a fine-tuned classifier
+
+Source: `notebooks/04_classifier.ipynb` (last run on 2026-12-01). Result files:
+`results/stage3b_split.csv`, `stage3b_classifier.csv`, `stage3b_classifier_scores.csv`,
+`stage3b_summary.csv`, `stage3b_bootstrap.csv`, `stage3b_classifier_by_type.csv`,
+`stage3b_shortcut_check.csv`, `stage3b_patchcore_folder_check.csv`, `stage3b_brightness.csv`,
+`stage3b_brightness_levelled.csv`, `stage3b_frozen.csv`, `stage3b_frozen_scores.csv`,
+`stage3b_frozen_summary.csv`, `stage3b_frozen_bootstrap.csv`, `stage3b_frozen_by_type.csv`,
+`stage3b_frozen_shortcut_check.csv`, `stage3b_training.csv`, `stage3b_errors_summary.csv`,
+`stage3b_errors_by_defect.csv`, `stage3b_errors_by_size.csv`, `stage3b_errors_by_contrast.csv`.
+
+### Setup
+
+All settings were agreed and fixed in `config.yaml` (section `classifier`) on 2026-11-30, before
+any Stage 3b result. Nothing was tuned afterwards.
+
+- **Model:** ResNet-18 with ImageNet weights (torchvision). Its last layer is replaced by a new
+  one that gives one number per image (the defect logit; the sigmoid of it is the probability).
+  Loss: binary cross-entropy. Code in `src/inspection/classifier.py`.
+- **Two versions:**
+  - **main:** `layer4` (8.4 of ResNet-18's 11.2 million weights) and the new last layer learn;
+  - **frozen:** only the new last layer learns (513 weights).
+  Batch norm keeps its ImageNet averages (evaluation mode) in both.
+- **Training:** AdamW, learning rate 0.001 for the new layer and 0.0001 for `layer4`, weight decay
+  0.01, 20 epochs, batches of 32: half good, half defect (the few defect photos are drawn again
+  and again). One epoch shows every good training image once. Augmentation per category: bottle
+  flips and quarter turns, screw quarter turns, carpet and grid flips, transistor none (a turned
+  transistor looks like the defect type "misplaced").
+- **The split (the only use of the test set for training):** 2 defect images of every defect type,
+  drawn from the test set, 5 times with seeds 0 to 4. Each split has 44 training defects (bottle
+  6, transistor 8, screw, carpet and grid 10). The good training images are the same "train"
+  images that PatchCore used. Evaluation: the other 324 defects and all 170 good test images
+  (494 images per split).
+- **Comparison:** PatchCore (Stage 3a) and the autoencoder (Stage 2) are scored from their saved
+  per-image scores on exactly the same evaluation images, split by split. Differences are tested
+  with the paired bootstrap of Stage 3a (95% intervals, 1,000 samples).
+- **References without a model** (Stage 2 decision): the darkness reference, random scores, and,
+  new in Stage 3b, the mean **brightness** of the photo, added after the brightness finding below.
+- Every training is logged to MLflow (experiment `stage3b_classifier`, 50 runs).
+
+### Results
+
+**Image AUROC** on the evaluation images, mean of the five splits (for the classifier also the
+lowest and highest split):
+
+| category | classifier | classifier, frozen | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder | darkness | brightness | random |
+|---|---|---|---|---|---|---|---|---|
+| bottle | 1.000 (1.000–1.000) | 0.985 | 1.000 | 1.000 | 0.929 | 0.412 | 0.454 | 0.532 |
+| screw | 0.824 (0.705–0.876) | 0.827 | 0.888 | 0.958 | 0.850 | 0.241 | 1.000 | 0.488 |
+| transistor | 0.904 (0.852–0.949) | 0.815 | 0.919 | 0.899 | 0.612 | 0.361 | 0.673 | 0.545 |
+| carpet | 0.955 (0.900–0.991) | 0.815 | 0.920 | 0.795 | 0.625 | 0.725 | 0.169 | 0.542 |
+| grid | 0.798 (0.666–0.865) | 0.656 | 0.737 | 0.650 | 0.997 | 0.278 | 0.941 | 0.522 |
+| **mean** | **0.896** | **0.820** | **0.893** | **0.860** | **0.803** | 0.403 | 0.647 | 0.526 |
+
+PatchCore and the autoencoder differ slightly from Stages 2 and 3a because the training defects
+are left out.
+
+**Classifier (main version) minus each method:** mean difference over the five splits, and in
+how many splits the 95% interval lies fully above 0 (better) or below 0 (worse):
+
+| category | vs PatchCore WideResNet-50-2 | vs PatchCore ResNet-18 | vs autoencoder |
+|---|---|---|---|
+| bottle | 0.000 | 0.000 | +0.073, better in 5 |
+| screw | −0.062, worse in 1 | −0.133, worse in 5 | −0.023, worse in 1 |
+| transistor | −0.014 | +0.007 | +0.293, better in 5 |
+| carpet | +0.036, better in 3 | +0.161, better in 5 | +0.331, better in 5 |
+| grid | +0.061 | +0.147, better in 4 | −0.198, worse in 5 |
+
+**Cost** (saved run, Apple GPU):
+
+- **Training:** 20 to 36 s per classifier, 681 s for all 25 (frozen version: 15 to 29 s, 506 s).
+- **Scoring:** 4.2 to 4.3 ms per image (mean per category), one image at a time. That is the
+  fastest method of the project (PatchCore 11 to 47 ms, autoencoder 3.8 to 5.3 ms), but it gives
+  no map of where the defect is.
+
+**Decisions at probability 0.5** (mean of the five splits): the share of evaluation defects passed
+as good is 88.8% on screw, 68.1% on transistor, 58.7% on grid, 13.3% on bottle and 12.2% on carpet.
+The share of good test images rejected is 17.9% on carpet, 2.9% on grid and at most 0.3% elsewhere.
+
+### What we found
+
+1. **A few labelled defects are not a clear win on average.** With 6 to 10 defect photos per
+   category, the classifier is level with PatchCore WideResNet-50-2 (0.896 against 0.893), which
+   never sees a defect. Both are ahead of PatchCore ResNet-18 (0.860) and the autoencoder (0.803).
+2. **The labels help on textures and hurt on screw.** Against PatchCore with the same network
+   (ResNet-18), the classifier is clearly better on carpet (5 of 5 splits) and grid (4 of 5), and
+   clearly worse on screw (5 of 5). Per defect type, against PatchCore WideResNet-50-2, the
+   largest gains are carpet metal_contamination (+0.152, better in every split, +0.114 to
+   +0.179) and grid broken (+0.207, +0.019 to +0.305). It is worse in every split on screw
+   manipulated_front (−0.084), scratch_neck (−0.112) and thread_top (−0.103), and transistor
+   bent_lead (−0.120).
+3. **Which defects a factory happens to have matters as much as the method.** Over the five
+   splits, the classifier's screw result ranges from 0.705 to 0.876, grid from 0.666 to 0.865
+   and carpet from 0.900 to 0.991. Its worst screw split is below every other method's mean on
+   screw. Its best is close to PatchCore WideResNet-50-2 (0.888).
+4. **Training `layer4` is what makes the labels useful.** With only the last layer trained, the
+   classifier falls to 0.820, below PatchCore ResNet-18 (0.860), which uses the same network and
+   no labels. Frozen minus main is clearly negative on carpet and grid in 5 of 5 splits (−0.141
+   each) and on transistor in 4 of 5 (−0.088); on screw both are level (+0.003). The frozen version
+   loses most where the main version gained most: grid broken (−0.224) and carpet
+   metal_contamination (−0.217). On these two types it is close to PatchCore ResNet-18 (0.665
+   against 0.600, and 0.727 against 0.720).
+5. **The frozen version underfits, and may be undertrained.** Its training loss in the last epoch
+   (median of the five splits) is 0.134 (bottle) to 0.407 (screw), and it gets only 87.4% (screw)
+   and 88.1% (grid) of its own training batches right. Its loss is still falling between epochs 10
+   and 20 (bottle 0.270 → 0.134, grid 0.451 → 0.376). These runs cannot tell whether 513 weights
+   are too few or 20 epochs too short for them. A longer training would be a new experiment, and
+   choosing its length would need defect photos outside the evaluation images.
+6. **The main version's training is unstable on screw.** In 4 of the 5 screw splits, the loss in
+   the last epoch is more than 10 times its lowest value. In split 1 it climbs from 0.00019
+   (epoch 16) to 0.383 in epoch 20, with 85.1% of the training batches right; in split 4 from
+   0.00019 (epoch 15) to 0.189. Split 1 is also the main version's worst screw split (0.705), but
+   split 4 is its best (0.876). Early stopping is not possible here: it would need defect images
+   that are not evaluation images.
+7. **Size: larger defects are easier for every method, but small defects do not hurt the
+   classifier more than PatchCore.** Measure: the share of good evaluation images a defect scores
+   above (its mean over all defects is the image AUROC). Within each category, the defects are
+   split at the median size. On average over the categories, the larger half beats more good
+   images: classifier 0.873 → 0.921, PatchCore WideResNet-50-2 0.862 → 0.927, autoencoder 0.773 →
+   0.829. On the smaller half of
+   the carpet and grid defects, the classifier is ahead of PatchCore WideResNet-50-2 (0.923
+   against 0.851, and 0.762 against 0.700). On screw it trails PatchCore ResNet-18 by the same
+   amount in both halves (0.812 against 0.947, and 0.837 against 0.972). So defect size within
+   screw does not explain the screw result. Every screw defect is tiny, though (median 165 to 345
+   pixels per type, of 65,536).
+8. **Colour contrast helps only the autoencoder.** Contrast here is the colour difference between
+   the defect and an 8-pixel ring around it. The autoencoder does better on the higher-contrast
+   half (0.782 → 0.820); the classifier and PatchCore do slightly worse (classifier 0.910 →
+   0.883). The halves mostly compare defect types, though: in carpet, holes and cuts have the
+   lowest contrast and color and thread the highest.
+9. **The hardest defects are small marks, and the methods miss different ones.** The 12
+   evaluation defects the classifier misses most are all in grid (7) and screw (5), between 94
+   and 749 pixels. PatchCore WideResNet-50-2 ranks every one of them higher. The other way round,
+   two small carpet metal_contamination specks are ranked above only 11% of the good carpets by
+   PatchCore, but above 79% and 86% by the classifier. Few defects are ranked below the median
+   good image by the classifier: 12.3% on grid, 3.4% on screw, none elsewhere. PatchCore misses
+   22.8% on grid this way, the autoencoder 40.0% on transistor.
+10. **Textures or objects: it depends on the method.** PatchCore is much better on objects than
+    on textures (WideResNet-50-2: 0.936 against 0.829). The classifier is the most even (0.909
+    against 0.876).
+11. **A probability of 0.5 is no usable threshold.** The ranking is much better than the
+    decisions at 0.5 (see the results above). A likely reason: the classifier is trained to give
+    its training photos extreme scores, and an unseen defect often looks more like the good
+    photos than like its few defect photos. Stage 4 sets thresholds on validation images instead.
+
+### The brightness of MVTec's test photos
+
+Found through a shortcut check. A classifier trained on good photos from `train/` and defect
+photos from `test/` could learn to tell the two folders apart instead of finding defects.
+
+- **The check:** AUROC of the good test images against the good validation images (both unseen;
+  0.5 = scored alike). The classifier's interval excludes 0.5 in all five splits on carpet (0.948
+  to 0.987) and transistor (0.733 to 0.824), and in no split on bottle, screw and grid.
+  PatchCore, which never saw a test photo, shows the same on carpet (0.774 WideResNet-50-2, 0.844
+  ResNet-18) and transistor (0.671 and 0.737), with intervals that exclude 0.5. So these good
+  test photos really differ from the training photos.
+- **Brightness** (mean of all pixels, 0 to 255; median per group: train / validation / good test
+  / defective test):
+  - **screw:** 182.7 / 183.3 / **170.0** / 186.7. 61% of the good test screws are darker than
+    every training screw.
+  - **grid:** 115.9 / 115.3 / **103.0** / 117.0.
+  - **carpet:** 90.7 / 91.3 / **94.8** / 91.6.
+  - bottle and transistor: the four groups differ by less than 2 grey levels.
+- **Brightness alone, with no model, ranks the test images** of screw perfectly (image AUROC
+  1.000) and grid at 0.941; on carpet the darker photos are the defective ones (0.168). On
+  screw, that beats every method of the project.
+- **Who reacts to it.** Every test image was scaled to the median brightness of its category's
+  training images and scored again (the labels are not used):
+  - **The autoencoder reacts:** screw 0.849 → 0.721, grid 0.997 → 0.964, carpet 0.620 → 0.671.
+    On the validation images, its score rises with brightness in four categories (rank
+    correlation 0.317 to 0.538; transistor −0.103).
+  - **PatchCore hardly reacts:** it changes by at most 0.015.
+  - **The classifier was not scaled** (50 models), but its folder check showed no reaction to the
+    darker screws and grids (0.402 to 0.503 and 0.390 to 0.595). The frozen version leans the
+    helpful way on screw: it scores the darker good test screws lower than the validation screws
+    (mean 0.390; 2 of 5 splits exclude 0.5), so its screw result may be slightly flattered.
+- **What it means:**
+  - Much of the autoencoder's screw result (Stage 2) comes from the darker good test screws.
+  - Its grid result is real but a little flattered: 0.964 after levelling is still far above
+    PatchCore (0.730 and 0.654 after levelling).
+  - On carpet, brightness made the autoencoder look worse than it is.
+  - Scaling also changes contrast, so the levelled numbers show the size of the effect, not
+    "true" results. The tables keep the original numbers, with this caveat.
+
+### What this means for Stage 4
+
+- **The classifier for Grad-CAM:** the main version. It has five versions (one per split), so
+  which split(s) to explain is to be decided before Stage 4 starts.
+- **Thresholds from good validation images:** on carpet and transistor, every method scores the
+  good test photos higher than the validation photos, so more good test images will be rejected
+  than the validation images suggest. On screw and grid the good test photos are darker, which
+  makes the autoencoder look better at any threshold.
+- **Grad-CAM can check two open points:** whether the classifier looks at the defect or at
+  something else (the shortcut check found no sign of the folder shortcut on bottle, screw and
+  grid, but cannot see *where* it looks), and why it misses small screw defects that PatchCore
+  finds.
