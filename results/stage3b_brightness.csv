@@ -1,0 +1,6 @@
+category,"median brightness, train","median brightness, validation","median brightness, good test","median brightness, defective test",brightness as score: image AUROC,good test darker than every train image
+bottle,137.081,137.35484,138.6026,138.15901,0.45396825396825397,0.0
+screw,182.71892,183.2741,170.00943,186.6914,1.0,0.6097560975609756
+transistor,76.72133,77.35044,76.66682,78.31534,0.67125,0.0
+carpet,90.701256,91.2887,94.847595,91.60077,0.16773675762439808,0.0
+grid,115.85484,115.33249,103.02293,117.01383,0.9406850459482038,0.0
