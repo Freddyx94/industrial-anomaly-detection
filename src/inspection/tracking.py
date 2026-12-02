@@ -33,3 +33,18 @@ def start_experiment(name: str, mlflow_dir: Path) -> str:
         experiment_id = experiment.experiment_id
     mlflow.set_experiment(experiment_id=experiment_id)
     return experiment_id
+
+
+def delete_runs_named(experiment_id: str, run_name: str) -> int:
+    """Soft-delete every earlier run called run_name in the experiment; returns how many.
+
+    Why: a notebook that only *evaluates* saved models (Stage 4) logs its results again on every
+    run. Calling this just before mlflow.start_run(run_name=...) keeps one record per name, the
+    newest. Soft-deleted runs stay in the database and can be restored in the MLflow UI.
+    experiment_id is the value start_experiment returns.
+    """
+    runs = mlflow.search_runs([experiment_id], filter_string=f"attributes.run_name = '{run_name}'",
+                              output_format="list")
+    for run in runs:
+        mlflow.delete_run(run.info.run_id)
+    return len(runs)

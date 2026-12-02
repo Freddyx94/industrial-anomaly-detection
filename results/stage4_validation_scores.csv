@@ -1,0 +1,1025 @@
+category,method,split,image,score
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/016.png,1.1475272178649902
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/018.png,1.1993274688720703
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/026.png,1.2158948183059692
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/039.png,1.427347183227539
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/083.png,1.2653776407241821
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/084.png,1.259685754776001
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/093.png,1.1901075839996338
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/104.png,1.17789626121521
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/105.png,1.1190969944000244
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/125.png,1.3878496885299683
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/136.png,1.1696497201919556
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/145.png,1.1157090663909912
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/147.png,1.2989674806594849
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/153.png,1.385827898979187
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/160.png,1.62434983253479
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/166.png,1.1990348100662231
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/173.png,1.146959662437439
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/194.png,1.3957616090774536
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/195.png,1.2609825134277344
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/200.png,1.251692295074463
+bottle,PatchCore WideResNet-50-2,-1,bottle/train/good/208.png,1.212928295135498
+bottle,PatchCore ResNet-18,-1,bottle/train/good/016.png,1.0455995798110962
+bottle,PatchCore ResNet-18,-1,bottle/train/good/018.png,1.019249677658081
+bottle,PatchCore ResNet-18,-1,bottle/train/good/026.png,1.198018193244934
+bottle,PatchCore ResNet-18,-1,bottle/train/good/039.png,1.2487661838531494
+bottle,PatchCore ResNet-18,-1,bottle/train/good/083.png,1.081271767616272
+bottle,PatchCore ResNet-18,-1,bottle/train/good/084.png,1.229914665222168
+bottle,PatchCore ResNet-18,-1,bottle/train/good/093.png,0.999977171421051
+bottle,PatchCore ResNet-18,-1,bottle/train/good/104.png,1.0635844469070435
+bottle,PatchCore ResNet-18,-1,bottle/train/good/105.png,1.0337584018707275
+bottle,PatchCore ResNet-18,-1,bottle/train/good/125.png,1.2414374351501465
+bottle,PatchCore ResNet-18,-1,bottle/train/good/136.png,1.0065596103668213
+bottle,PatchCore ResNet-18,-1,bottle/train/good/145.png,1.0087026357650757
+bottle,PatchCore ResNet-18,-1,bottle/train/good/147.png,1.087807536125183
+bottle,PatchCore ResNet-18,-1,bottle/train/good/153.png,1.2468194961547852
+bottle,PatchCore ResNet-18,-1,bottle/train/good/160.png,1.4255348443984985
+bottle,PatchCore ResNet-18,-1,bottle/train/good/166.png,1.1669354438781738
+bottle,PatchCore ResNet-18,-1,bottle/train/good/173.png,1.133975863456726
+bottle,PatchCore ResNet-18,-1,bottle/train/good/194.png,1.441570520401001
+bottle,PatchCore ResNet-18,-1,bottle/train/good/195.png,1.0922025442123413
+bottle,PatchCore ResNet-18,-1,bottle/train/good/200.png,1.1483980417251587
+bottle,PatchCore ResNet-18,-1,bottle/train/good/208.png,1.058271050453186
+bottle,autoencoder,-1,bottle/train/good/016.png,0.01154726929962635
+bottle,autoencoder,-1,bottle/train/good/018.png,0.011470824480056763
+bottle,autoencoder,-1,bottle/train/good/026.png,0.011119595728814602
+bottle,autoencoder,-1,bottle/train/good/039.png,0.007215816993266344
+bottle,autoencoder,-1,bottle/train/good/083.png,0.03546692058444023
+bottle,autoencoder,-1,bottle/train/good/084.png,0.012018786743283272
+bottle,autoencoder,-1,bottle/train/good/093.png,0.015712685883045197
+bottle,autoencoder,-1,bottle/train/good/104.png,0.00901274848729372
+bottle,autoencoder,-1,bottle/train/good/105.png,0.006021349690854549
+bottle,autoencoder,-1,bottle/train/good/125.png,0.01768496073782444
+bottle,autoencoder,-1,bottle/train/good/136.png,0.008731433190405369
+bottle,autoencoder,-1,bottle/train/good/145.png,0.012454884126782417
+bottle,autoencoder,-1,bottle/train/good/147.png,0.02150081843137741
+bottle,autoencoder,-1,bottle/train/good/153.png,0.01207063253968954
+bottle,autoencoder,-1,bottle/train/good/160.png,0.044088780879974365
+bottle,autoencoder,-1,bottle/train/good/166.png,0.01058608666062355
+bottle,autoencoder,-1,bottle/train/good/173.png,0.007536428980529308
+bottle,autoencoder,-1,bottle/train/good/194.png,0.007516012527048588
+bottle,autoencoder,-1,bottle/train/good/195.png,0.03353031724691391
+bottle,autoencoder,-1,bottle/train/good/200.png,0.019893109798431396
+bottle,autoencoder,-1,bottle/train/good/208.png,0.012230570428073406
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/025.png,1.3482420444488525
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/028.png,1.3720238208770752
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/039.png,1.3289945125579834
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/056.png,1.7041161060333252
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/059.png,1.4992643594741821
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/072.png,1.3695063591003418
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/114.png,1.4626020193099976
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/126.png,1.8070652484893799
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/128.png,1.6739189624786377
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/138.png,1.4090064764022827
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/141.png,1.6849440336227417
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/143.png,1.6005017757415771
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/154.png,1.5608197450637817
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/156.png,1.2973707914352417
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/157.png,1.6588460206985474
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/172.png,1.4018439054489136
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/190.png,1.4109292030334473
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/202.png,1.4748694896697998
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/206.png,1.437279462814331
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/217.png,1.3520901203155518
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/221.png,1.5252665281295776
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/224.png,1.5053068399429321
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/229.png,1.3459651470184326
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/238.png,1.5187824964523315
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/244.png,1.4540622234344482
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/252.png,1.3939698934555054
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/257.png,1.3678867816925049
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/259.png,1.373522400856018
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/289.png,1.4502085447311401
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/292.png,1.335409164428711
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/294.png,1.3975366353988647
+screw,PatchCore WideResNet-50-2,-1,screw/train/good/314.png,1.5940910577774048
+screw,PatchCore ResNet-18,-1,screw/train/good/025.png,1.294192910194397
+screw,PatchCore ResNet-18,-1,screw/train/good/028.png,1.3696857690811157
+screw,PatchCore ResNet-18,-1,screw/train/good/039.png,1.2995542287826538
+screw,PatchCore ResNet-18,-1,screw/train/good/056.png,1.5316424369812012
+screw,PatchCore ResNet-18,-1,screw/train/good/059.png,1.3943827152252197
+screw,PatchCore ResNet-18,-1,screw/train/good/072.png,1.204506754875183
+screw,PatchCore ResNet-18,-1,screw/train/good/114.png,1.6001163721084595
+screw,PatchCore ResNet-18,-1,screw/train/good/126.png,1.8352872133255005
+screw,PatchCore ResNet-18,-1,screw/train/good/128.png,1.5487769842147827
+screw,PatchCore ResNet-18,-1,screw/train/good/138.png,1.2022883892059326
+screw,PatchCore ResNet-18,-1,screw/train/good/141.png,1.3662735223770142
+screw,PatchCore ResNet-18,-1,screw/train/good/143.png,1.38227117061615
+screw,PatchCore ResNet-18,-1,screw/train/good/154.png,1.4060447216033936
+screw,PatchCore ResNet-18,-1,screw/train/good/156.png,1.2350997924804688
+screw,PatchCore ResNet-18,-1,screw/train/good/157.png,1.4536042213439941
+screw,PatchCore ResNet-18,-1,screw/train/good/172.png,1.2431905269622803
+screw,PatchCore ResNet-18,-1,screw/train/good/190.png,1.2665919065475464
+screw,PatchCore ResNet-18,-1,screw/train/good/202.png,1.2394568920135498
+screw,PatchCore ResNet-18,-1,screw/train/good/206.png,1.380096435546875
+screw,PatchCore ResNet-18,-1,screw/train/good/217.png,1.332476019859314
+screw,PatchCore ResNet-18,-1,screw/train/good/221.png,1.383171796798706
+screw,PatchCore ResNet-18,-1,screw/train/good/224.png,1.32642662525177
+screw,PatchCore ResNet-18,-1,screw/train/good/229.png,1.24344003200531
+screw,PatchCore ResNet-18,-1,screw/train/good/238.png,1.2580949068069458
+screw,PatchCore ResNet-18,-1,screw/train/good/244.png,1.3029223680496216
+screw,PatchCore ResNet-18,-1,screw/train/good/252.png,1.4485671520233154
+screw,PatchCore ResNet-18,-1,screw/train/good/257.png,1.2852466106414795
+screw,PatchCore ResNet-18,-1,screw/train/good/259.png,1.3397687673568726
+screw,PatchCore ResNet-18,-1,screw/train/good/289.png,1.4080719947814941
+screw,PatchCore ResNet-18,-1,screw/train/good/292.png,1.2368965148925781
+screw,PatchCore ResNet-18,-1,screw/train/good/294.png,1.3406537771224976
+screw,PatchCore ResNet-18,-1,screw/train/good/314.png,1.4261260032653809
+screw,autoencoder,-1,screw/train/good/025.png,0.011040651239454746
+screw,autoencoder,-1,screw/train/good/028.png,0.006391297094523907
+screw,autoencoder,-1,screw/train/good/039.png,0.0070561994798481464
+screw,autoencoder,-1,screw/train/good/056.png,0.00512178149074316
+screw,autoencoder,-1,screw/train/good/059.png,0.004900199361145496
+screw,autoencoder,-1,screw/train/good/072.png,0.005355800502002239
+screw,autoencoder,-1,screw/train/good/114.png,0.008443563245236874
+screw,autoencoder,-1,screw/train/good/126.png,0.006462736055254936
+screw,autoencoder,-1,screw/train/good/128.png,0.016208678483963013
+screw,autoencoder,-1,screw/train/good/138.png,0.005425362382084131
+screw,autoencoder,-1,screw/train/good/141.png,0.0059763649478554726
+screw,autoencoder,-1,screw/train/good/143.png,0.01138187013566494
+screw,autoencoder,-1,screw/train/good/154.png,0.012505939230322838
+screw,autoencoder,-1,screw/train/good/156.png,0.007953209802508354
+screw,autoencoder,-1,screw/train/good/157.png,0.012288306839764118
+screw,autoencoder,-1,screw/train/good/172.png,0.005037397611886263
+screw,autoencoder,-1,screw/train/good/190.png,0.005079507827758789
+screw,autoencoder,-1,screw/train/good/202.png,0.00585592444986105
+screw,autoencoder,-1,screw/train/good/206.png,0.004740959033370018
+screw,autoencoder,-1,screw/train/good/217.png,0.006324762478470802
+screw,autoencoder,-1,screw/train/good/221.png,0.013882440514862537
+screw,autoencoder,-1,screw/train/good/224.png,0.019279371947050095
+screw,autoencoder,-1,screw/train/good/229.png,0.007919011637568474
+screw,autoencoder,-1,screw/train/good/238.png,0.007521593943238258
+screw,autoencoder,-1,screw/train/good/244.png,0.006382436491549015
+screw,autoencoder,-1,screw/train/good/252.png,0.005859691649675369
+screw,autoencoder,-1,screw/train/good/257.png,0.006770764943212271
+screw,autoencoder,-1,screw/train/good/259.png,0.010370258241891861
+screw,autoencoder,-1,screw/train/good/289.png,0.004456059075891972
+screw,autoencoder,-1,screw/train/good/292.png,0.004284986760467291
+screw,autoencoder,-1,screw/train/good/294.png,0.004436206072568893
+screw,autoencoder,-1,screw/train/good/314.png,0.010381445288658142
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/017.png,1.7997883558273315
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/019.png,1.994798183441162
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/026.png,1.8206971883773804
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/040.png,2.016591787338257
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/085.png,2.1424453258514404
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/086.png,1.7563766241073608
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/095.png,1.6820095777511597
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/106.png,1.7253873348236084
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/107.png,1.8587632179260254
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/127.png,1.8929922580718994
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/139.png,1.772079348564148
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/148.png,2.017192840576172
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/150.png,1.7930368185043335
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/156.png,2.391557216644287
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/163.png,1.6554028987884521
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/170.png,1.607757806777954
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/177.png,2.0727314949035645
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/198.png,1.9056288003921509
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/199.png,1.6771854162216187
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/204.png,2.6067514419555664
+transistor,PatchCore WideResNet-50-2,-1,transistor/train/good/212.png,1.7011144161224365
+transistor,PatchCore ResNet-18,-1,transistor/train/good/017.png,1.628005862236023
+transistor,PatchCore ResNet-18,-1,transistor/train/good/019.png,1.8282603025436401
+transistor,PatchCore ResNet-18,-1,transistor/train/good/026.png,1.6173816919326782
+transistor,PatchCore ResNet-18,-1,transistor/train/good/040.png,1.856071949005127
+transistor,PatchCore ResNet-18,-1,transistor/train/good/085.png,1.9785680770874023
+transistor,PatchCore ResNet-18,-1,transistor/train/good/086.png,1.5075335502624512
+transistor,PatchCore ResNet-18,-1,transistor/train/good/095.png,1.675421118736267
+transistor,PatchCore ResNet-18,-1,transistor/train/good/106.png,1.5266880989074707
+transistor,PatchCore ResNet-18,-1,transistor/train/good/107.png,1.504193902015686
+transistor,PatchCore ResNet-18,-1,transistor/train/good/127.png,1.6980903148651123
+transistor,PatchCore ResNet-18,-1,transistor/train/good/139.png,1.5121227502822876
+transistor,PatchCore ResNet-18,-1,transistor/train/good/148.png,1.7345126867294312
+transistor,PatchCore ResNet-18,-1,transistor/train/good/150.png,1.4787100553512573
+transistor,PatchCore ResNet-18,-1,transistor/train/good/156.png,2.679706335067749
+transistor,PatchCore ResNet-18,-1,transistor/train/good/163.png,1.4748555421829224
+transistor,PatchCore ResNet-18,-1,transistor/train/good/170.png,1.7179683446884155
+transistor,PatchCore ResNet-18,-1,transistor/train/good/177.png,1.7364559173583984
+transistor,PatchCore ResNet-18,-1,transistor/train/good/198.png,1.7339699268341064
+transistor,PatchCore ResNet-18,-1,transistor/train/good/199.png,1.539412498474121
+transistor,PatchCore ResNet-18,-1,transistor/train/good/204.png,3.0968565940856934
+transistor,PatchCore ResNet-18,-1,transistor/train/good/212.png,1.5407408475875854
+transistor,autoencoder,-1,transistor/train/good/017.png,0.01901356875896454
+transistor,autoencoder,-1,transistor/train/good/019.png,0.029836930334568024
+transistor,autoencoder,-1,transistor/train/good/026.png,0.023829437792301178
+transistor,autoencoder,-1,transistor/train/good/040.png,0.02625327557325363
+transistor,autoencoder,-1,transistor/train/good/085.png,0.04843694716691971
+transistor,autoencoder,-1,transistor/train/good/086.png,0.0175136998295784
+transistor,autoencoder,-1,transistor/train/good/095.png,0.02602609060704708
+transistor,autoencoder,-1,transistor/train/good/106.png,0.01826731488108635
+transistor,autoencoder,-1,transistor/train/good/107.png,0.02169850282371044
+transistor,autoencoder,-1,transistor/train/good/127.png,0.03370823711156845
+transistor,autoencoder,-1,transistor/train/good/139.png,0.029350025579333305
+transistor,autoencoder,-1,transistor/train/good/148.png,0.03441740572452545
+transistor,autoencoder,-1,transistor/train/good/150.png,0.05040151625871658
+transistor,autoencoder,-1,transistor/train/good/156.png,0.05585651472210884
+transistor,autoencoder,-1,transistor/train/good/163.png,0.03357095271348953
+transistor,autoencoder,-1,transistor/train/good/170.png,0.029730724170804024
+transistor,autoencoder,-1,transistor/train/good/177.png,0.03714459016919136
+transistor,autoencoder,-1,transistor/train/good/198.png,0.04112013056874275
+transistor,autoencoder,-1,transistor/train/good/199.png,0.0522555373609066
+transistor,autoencoder,-1,transistor/train/good/204.png,0.022102495655417442
+transistor,autoencoder,-1,transistor/train/good/212.png,0.01891113445162773
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/022.png,1.8181504011154175
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/024.png,1.9319722652435303
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/034.png,2.1461753845214844
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/050.png,1.65714430809021
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/052.png,2.1666150093078613
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/101.png,1.8040786981582642
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/111.png,1.8093239068984985
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/112.png,2.005737781524658
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/122.png,1.749940037727356
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/136.png,2.0440831184387207
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/138.png,1.7452517747879028
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/166.png,1.7866939306259155
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/178.png,1.937477946281433
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/181.png,1.7110047340393066
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/191.png,1.7557346820831299
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/194.png,1.6639498472213745
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/196.png,1.8320014476776123
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/202.png,1.8248785734176636
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/210.png,1.8206220865249634
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/216.png,1.8058924674987793
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/221.png,1.7798869609832764
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/227.png,2.0989551544189453
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/230.png,1.7021620273590088
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/255.png,1.8449891805648804
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/257.png,1.6528433561325073
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/258.png,1.9147745370864868
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/268.png,1.5875842571258545
+carpet,PatchCore WideResNet-50-2,-1,carpet/train/good/278.png,1.9713119268417358
+carpet,PatchCore ResNet-18,-1,carpet/train/good/022.png,1.5228573083877563
+carpet,PatchCore ResNet-18,-1,carpet/train/good/024.png,1.5347462892532349
+carpet,PatchCore ResNet-18,-1,carpet/train/good/034.png,1.7228466272354126
+carpet,PatchCore ResNet-18,-1,carpet/train/good/050.png,1.3932796716690063
+carpet,PatchCore ResNet-18,-1,carpet/train/good/052.png,1.5730141401290894
+carpet,PatchCore ResNet-18,-1,carpet/train/good/101.png,1.5246145725250244
+carpet,PatchCore ResNet-18,-1,carpet/train/good/111.png,1.5562978982925415
+carpet,PatchCore ResNet-18,-1,carpet/train/good/112.png,1.6730165481567383
+carpet,PatchCore ResNet-18,-1,carpet/train/good/122.png,1.5085837841033936
+carpet,PatchCore ResNet-18,-1,carpet/train/good/136.png,1.6881093978881836
+carpet,PatchCore ResNet-18,-1,carpet/train/good/138.png,1.5349394083023071
+carpet,PatchCore ResNet-18,-1,carpet/train/good/166.png,1.6680636405944824
+carpet,PatchCore ResNet-18,-1,carpet/train/good/178.png,1.508297085762024
+carpet,PatchCore ResNet-18,-1,carpet/train/good/181.png,1.591286063194275
+carpet,PatchCore ResNet-18,-1,carpet/train/good/191.png,1.4388014078140259
+carpet,PatchCore ResNet-18,-1,carpet/train/good/194.png,1.5399421453475952
+carpet,PatchCore ResNet-18,-1,carpet/train/good/196.png,1.465388298034668
+carpet,PatchCore ResNet-18,-1,carpet/train/good/202.png,1.5138370990753174
+carpet,PatchCore ResNet-18,-1,carpet/train/good/210.png,1.600481629371643
+carpet,PatchCore ResNet-18,-1,carpet/train/good/216.png,1.4839133024215698
+carpet,PatchCore ResNet-18,-1,carpet/train/good/221.png,1.4330122470855713
+carpet,PatchCore ResNet-18,-1,carpet/train/good/227.png,1.5202926397323608
+carpet,PatchCore ResNet-18,-1,carpet/train/good/230.png,1.5018439292907715
+carpet,PatchCore ResNet-18,-1,carpet/train/good/255.png,1.5903126001358032
+carpet,PatchCore ResNet-18,-1,carpet/train/good/257.png,1.3676828145980835
+carpet,PatchCore ResNet-18,-1,carpet/train/good/258.png,1.7111294269561768
+carpet,PatchCore ResNet-18,-1,carpet/train/good/268.png,1.397355556488037
+carpet,PatchCore ResNet-18,-1,carpet/train/good/278.png,1.4643311500549316
+carpet,autoencoder,-1,carpet/train/good/022.png,0.009241263382136822
+carpet,autoencoder,-1,carpet/train/good/024.png,0.010324397124350071
+carpet,autoencoder,-1,carpet/train/good/034.png,0.016350219026207924
+carpet,autoencoder,-1,carpet/train/good/050.png,0.014303626492619514
+carpet,autoencoder,-1,carpet/train/good/052.png,0.01007255632430315
+carpet,autoencoder,-1,carpet/train/good/101.png,0.009624520316720009
+carpet,autoencoder,-1,carpet/train/good/111.png,0.007796046789735556
+carpet,autoencoder,-1,carpet/train/good/112.png,0.013384397141635418
+carpet,autoencoder,-1,carpet/train/good/122.png,0.008444471284747124
+carpet,autoencoder,-1,carpet/train/good/136.png,0.01498688105493784
+carpet,autoencoder,-1,carpet/train/good/138.png,0.013788524083793163
+carpet,autoencoder,-1,carpet/train/good/166.png,0.010044148191809654
+carpet,autoencoder,-1,carpet/train/good/178.png,0.0083664795383811
+carpet,autoencoder,-1,carpet/train/good/181.png,0.009458350948989391
+carpet,autoencoder,-1,carpet/train/good/191.png,0.011196647770702839
+carpet,autoencoder,-1,carpet/train/good/194.png,0.008584020659327507
+carpet,autoencoder,-1,carpet/train/good/196.png,0.008797615766525269
+carpet,autoencoder,-1,carpet/train/good/202.png,0.012057604268193245
+carpet,autoencoder,-1,carpet/train/good/210.png,0.010697154328227043
+carpet,autoencoder,-1,carpet/train/good/216.png,0.009386860765516758
+carpet,autoencoder,-1,carpet/train/good/221.png,0.008862211368978024
+carpet,autoencoder,-1,carpet/train/good/227.png,0.01799134910106659
+carpet,autoencoder,-1,carpet/train/good/230.png,0.009706415235996246
+carpet,autoencoder,-1,carpet/train/good/255.png,0.00832043495029211
+carpet,autoencoder,-1,carpet/train/good/257.png,0.0081199174746871
+carpet,autoencoder,-1,carpet/train/good/258.png,0.012469048611819744
+carpet,autoencoder,-1,carpet/train/good/268.png,0.010525921359658241
+carpet,autoencoder,-1,carpet/train/good/278.png,0.01080129574984312
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/021.png,2.447378396987915
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/023.png,2.4115407466888428
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/032.png,2.65766978263855
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/047.png,2.243739366531372
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/049.png,2.125396966934204
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/096.png,2.1624674797058105
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/105.png,2.224608898162842
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/106.png,2.3507015705108643
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/116.png,2.177046298980713
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/129.png,2.2343406677246094
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/130.png,2.3229973316192627
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/131.png,2.025883436203003
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/157.png,2.4676899909973145
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/169.png,2.692063570022583
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/171.png,2.2272496223449707
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/181.png,2.4176692962646484
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/184.png,2.2534635066986084
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/185.png,2.1592631340026855
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/191.png,2.6983344554901123
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/199.png,2.523625612258911
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/205.png,2.543764591217041
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/209.png,2.4987916946411133
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/215.png,2.070984125137329
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/242.png,2.38578724861145
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/243.png,2.3412575721740723
+grid,PatchCore WideResNet-50-2,-1,grid/train/good/244.png,2.2599809169769287
+grid,PatchCore ResNet-18,-1,grid/train/good/021.png,2.440711259841919
+grid,PatchCore ResNet-18,-1,grid/train/good/023.png,2.0730068683624268
+grid,PatchCore ResNet-18,-1,grid/train/good/032.png,2.301569938659668
+grid,PatchCore ResNet-18,-1,grid/train/good/047.png,2.0975189208984375
+grid,PatchCore ResNet-18,-1,grid/train/good/049.png,2.128380298614502
+grid,PatchCore ResNet-18,-1,grid/train/good/096.png,1.9843450784683228
+grid,PatchCore ResNet-18,-1,grid/train/good/105.png,2.2240660190582275
+grid,PatchCore ResNet-18,-1,grid/train/good/106.png,2.2693326473236084
+grid,PatchCore ResNet-18,-1,grid/train/good/116.png,1.98074209690094
+grid,PatchCore ResNet-18,-1,grid/train/good/129.png,1.9217413663864136
+grid,PatchCore ResNet-18,-1,grid/train/good/130.png,2.1526906490325928
+grid,PatchCore ResNet-18,-1,grid/train/good/131.png,2.268129825592041
+grid,PatchCore ResNet-18,-1,grid/train/good/157.png,2.4159579277038574
+grid,PatchCore ResNet-18,-1,grid/train/good/169.png,2.592864513397217
+grid,PatchCore ResNet-18,-1,grid/train/good/171.png,2.3661184310913086
+grid,PatchCore ResNet-18,-1,grid/train/good/181.png,2.56809663772583
+grid,PatchCore ResNet-18,-1,grid/train/good/184.png,2.1638901233673096
+grid,PatchCore ResNet-18,-1,grid/train/good/185.png,2.0527992248535156
+grid,PatchCore ResNet-18,-1,grid/train/good/191.png,2.550530433654785
+grid,PatchCore ResNet-18,-1,grid/train/good/199.png,2.5575811862945557
+grid,PatchCore ResNet-18,-1,grid/train/good/205.png,2.4921469688415527
+grid,PatchCore ResNet-18,-1,grid/train/good/209.png,2.474052667617798
+grid,PatchCore ResNet-18,-1,grid/train/good/215.png,2.0447001457214355
+grid,PatchCore ResNet-18,-1,grid/train/good/242.png,2.073430299758911
+grid,PatchCore ResNet-18,-1,grid/train/good/243.png,2.55007004737854
+grid,PatchCore ResNet-18,-1,grid/train/good/244.png,1.99125075340271
+grid,autoencoder,-1,grid/train/good/021.png,0.005618935916572809
+grid,autoencoder,-1,grid/train/good/023.png,0.013160483911633492
+grid,autoencoder,-1,grid/train/good/032.png,0.007247733883559704
+grid,autoencoder,-1,grid/train/good/047.png,0.008312899619340897
+grid,autoencoder,-1,grid/train/good/049.png,0.004759795963764191
+grid,autoencoder,-1,grid/train/good/096.png,0.0041508544236421585
+grid,autoencoder,-1,grid/train/good/105.png,0.004339108243584633
+grid,autoencoder,-1,grid/train/good/106.png,0.00405182084068656
+grid,autoencoder,-1,grid/train/good/116.png,0.007270814850926399
+grid,autoencoder,-1,grid/train/good/129.png,0.004233894869685173
+grid,autoencoder,-1,grid/train/good/130.png,0.0056502013467252254
+grid,autoencoder,-1,grid/train/good/131.png,0.00412382697686553
+grid,autoencoder,-1,grid/train/good/157.png,0.004905825015157461
+grid,autoencoder,-1,grid/train/good/169.png,0.00499989977106452
+grid,autoencoder,-1,grid/train/good/171.png,0.016844915226101875
+grid,autoencoder,-1,grid/train/good/181.png,0.00756111228838563
+grid,autoencoder,-1,grid/train/good/184.png,0.004268319811671972
+grid,autoencoder,-1,grid/train/good/185.png,0.005311326589435339
+grid,autoencoder,-1,grid/train/good/191.png,0.021688884124159813
+grid,autoencoder,-1,grid/train/good/199.png,0.006048085168004036
+grid,autoencoder,-1,grid/train/good/205.png,0.007139733526855707
+grid,autoencoder,-1,grid/train/good/209.png,0.0061357952654361725
+grid,autoencoder,-1,grid/train/good/215.png,0.0074772341176867485
+grid,autoencoder,-1,grid/train/good/242.png,0.008462461642920971
+grid,autoencoder,-1,grid/train/good/243.png,0.008157508447766304
+grid,autoencoder,-1,grid/train/good/244.png,0.00658733444288373
+bottle,classifier (main version),0,bottle/train/good/016.png,-16.673002
+bottle,classifier (main version),0,bottle/train/good/018.png,-17.865618
+bottle,classifier (main version),0,bottle/train/good/026.png,-15.272129
+bottle,classifier (main version),0,bottle/train/good/039.png,-11.417585
+bottle,classifier (main version),0,bottle/train/good/083.png,-16.665258
+bottle,classifier (main version),0,bottle/train/good/084.png,-15.370552
+bottle,classifier (main version),0,bottle/train/good/093.png,-13.562363
+bottle,classifier (main version),0,bottle/train/good/104.png,-14.639514
+bottle,classifier (main version),0,bottle/train/good/105.png,-15.062334
+bottle,classifier (main version),0,bottle/train/good/125.png,-11.584894
+bottle,classifier (main version),0,bottle/train/good/136.png,-15.729368
+bottle,classifier (main version),0,bottle/train/good/145.png,-15.36143
+bottle,classifier (main version),0,bottle/train/good/147.png,-15.348829
+bottle,classifier (main version),0,bottle/train/good/153.png,-8.196897
+bottle,classifier (main version),0,bottle/train/good/160.png,-15.5602865
+bottle,classifier (main version),0,bottle/train/good/166.png,-14.58762
+bottle,classifier (main version),0,bottle/train/good/173.png,-12.78203
+bottle,classifier (main version),0,bottle/train/good/194.png,-14.541791
+bottle,classifier (main version),0,bottle/train/good/195.png,-13.607799
+bottle,classifier (main version),0,bottle/train/good/200.png,-15.595416
+bottle,classifier (main version),0,bottle/train/good/208.png,-16.841204
+bottle,classifier (main version),1,bottle/train/good/016.png,-14.891038
+bottle,classifier (main version),1,bottle/train/good/018.png,-14.784515
+bottle,classifier (main version),1,bottle/train/good/026.png,-12.888962
+bottle,classifier (main version),1,bottle/train/good/039.png,-10.662528
+bottle,classifier (main version),1,bottle/train/good/083.png,-13.412671
+bottle,classifier (main version),1,bottle/train/good/084.png,-12.474412
+bottle,classifier (main version),1,bottle/train/good/093.png,-12.76661
+bottle,classifier (main version),1,bottle/train/good/104.png,-12.99314
+bottle,classifier (main version),1,bottle/train/good/105.png,-13.007547
+bottle,classifier (main version),1,bottle/train/good/125.png,-14.546977
+bottle,classifier (main version),1,bottle/train/good/136.png,-13.769748
+bottle,classifier (main version),1,bottle/train/good/145.png,-12.932924
+bottle,classifier (main version),1,bottle/train/good/147.png,-12.203839
+bottle,classifier (main version),1,bottle/train/good/153.png,-13.429447
+bottle,classifier (main version),1,bottle/train/good/160.png,-11.021436
+bottle,classifier (main version),1,bottle/train/good/166.png,-11.710553
+bottle,classifier (main version),1,bottle/train/good/173.png,-14.794311
+bottle,classifier (main version),1,bottle/train/good/194.png,-13.242211
+bottle,classifier (main version),1,bottle/train/good/195.png,-9.616253
+bottle,classifier (main version),1,bottle/train/good/200.png,-13.0619
+bottle,classifier (main version),1,bottle/train/good/208.png,-14.111926
+bottle,classifier (main version),2,bottle/train/good/016.png,-21.609016
+bottle,classifier (main version),2,bottle/train/good/018.png,-20.994629
+bottle,classifier (main version),2,bottle/train/good/026.png,-19.102423
+bottle,classifier (main version),2,bottle/train/good/039.png,-13.159996
+bottle,classifier (main version),2,bottle/train/good/083.png,-21.395338
+bottle,classifier (main version),2,bottle/train/good/084.png,-20.9953
+bottle,classifier (main version),2,bottle/train/good/093.png,-18.508387
+bottle,classifier (main version),2,bottle/train/good/104.png,-18.425966
+bottle,classifier (main version),2,bottle/train/good/105.png,-20.602106
+bottle,classifier (main version),2,bottle/train/good/125.png,-19.35112
+bottle,classifier (main version),2,bottle/train/good/136.png,-20.100616
+bottle,classifier (main version),2,bottle/train/good/145.png,-20.53022
+bottle,classifier (main version),2,bottle/train/good/147.png,-17.680214
+bottle,classifier (main version),2,bottle/train/good/153.png,-18.216228
+bottle,classifier (main version),2,bottle/train/good/160.png,-17.003166
+bottle,classifier (main version),2,bottle/train/good/166.png,-18.867346
+bottle,classifier (main version),2,bottle/train/good/173.png,-20.035942
+bottle,classifier (main version),2,bottle/train/good/194.png,-18.906734
+bottle,classifier (main version),2,bottle/train/good/195.png,-19.008076
+bottle,classifier (main version),2,bottle/train/good/200.png,-20.901592
+bottle,classifier (main version),2,bottle/train/good/208.png,-20.770721
+bottle,classifier (main version),3,bottle/train/good/016.png,-20.353607
+bottle,classifier (main version),3,bottle/train/good/018.png,-19.55431
+bottle,classifier (main version),3,bottle/train/good/026.png,-18.138674
+bottle,classifier (main version),3,bottle/train/good/039.png,-17.170147
+bottle,classifier (main version),3,bottle/train/good/083.png,-19.661057
+bottle,classifier (main version),3,bottle/train/good/084.png,-18.506546
+bottle,classifier (main version),3,bottle/train/good/093.png,-18.288074
+bottle,classifier (main version),3,bottle/train/good/104.png,-17.916378
+bottle,classifier (main version),3,bottle/train/good/105.png,-17.225191
+bottle,classifier (main version),3,bottle/train/good/125.png,-16.63609
+bottle,classifier (main version),3,bottle/train/good/136.png,-19.33285
+bottle,classifier (main version),3,bottle/train/good/145.png,-17.56704
+bottle,classifier (main version),3,bottle/train/good/147.png,-18.306776
+bottle,classifier (main version),3,bottle/train/good/153.png,-15.534337
+bottle,classifier (main version),3,bottle/train/good/160.png,-17.353033
+bottle,classifier (main version),3,bottle/train/good/166.png,-17.163326
+bottle,classifier (main version),3,bottle/train/good/173.png,-18.687641
+bottle,classifier (main version),3,bottle/train/good/194.png,-17.467684
+bottle,classifier (main version),3,bottle/train/good/195.png,-16.572626
+bottle,classifier (main version),3,bottle/train/good/200.png,-18.100967
+bottle,classifier (main version),3,bottle/train/good/208.png,-19.587658
+bottle,classifier (main version),4,bottle/train/good/016.png,-18.005213
+bottle,classifier (main version),4,bottle/train/good/018.png,-16.549255
+bottle,classifier (main version),4,bottle/train/good/026.png,-14.383177
+bottle,classifier (main version),4,bottle/train/good/039.png,-8.223048
+bottle,classifier (main version),4,bottle/train/good/083.png,-14.915668
+bottle,classifier (main version),4,bottle/train/good/084.png,-13.625058
+bottle,classifier (main version),4,bottle/train/good/093.png,-12.314512
+bottle,classifier (main version),4,bottle/train/good/104.png,-14.3073225
+bottle,classifier (main version),4,bottle/train/good/105.png,-13.869679
+bottle,classifier (main version),4,bottle/train/good/125.png,-17.378706
+bottle,classifier (main version),4,bottle/train/good/136.png,-15.669151
+bottle,classifier (main version),4,bottle/train/good/145.png,-13.670172
+bottle,classifier (main version),4,bottle/train/good/147.png,-13.118028
+bottle,classifier (main version),4,bottle/train/good/153.png,-14.804007
+bottle,classifier (main version),4,bottle/train/good/160.png,-11.798448
+bottle,classifier (main version),4,bottle/train/good/166.png,-13.368893
+bottle,classifier (main version),4,bottle/train/good/173.png,-16.889242
+bottle,classifier (main version),4,bottle/train/good/194.png,-14.524018
+bottle,classifier (main version),4,bottle/train/good/195.png,-9.409555
+bottle,classifier (main version),4,bottle/train/good/200.png,-15.311593
+bottle,classifier (main version),4,bottle/train/good/208.png,-15.004939
+screw,classifier (main version),0,screw/train/good/025.png,-20.929024
+screw,classifier (main version),0,screw/train/good/028.png,-19.099176
+screw,classifier (main version),0,screw/train/good/039.png,-16.100636
+screw,classifier (main version),0,screw/train/good/056.png,-15.764496
+screw,classifier (main version),0,screw/train/good/059.png,-10.893204
+screw,classifier (main version),0,screw/train/good/072.png,-11.477359
+screw,classifier (main version),0,screw/train/good/114.png,-16.995667
+screw,classifier (main version),0,screw/train/good/126.png,-13.064897
+screw,classifier (main version),0,screw/train/good/128.png,-11.180777
+screw,classifier (main version),0,screw/train/good/138.png,-17.114393
+screw,classifier (main version),0,screw/train/good/141.png,-13.314087
+screw,classifier (main version),0,screw/train/good/143.png,-16.876078
+screw,classifier (main version),0,screw/train/good/154.png,-6.1393714
+screw,classifier (main version),0,screw/train/good/156.png,-17.725891
+screw,classifier (main version),0,screw/train/good/157.png,-11.1375065
+screw,classifier (main version),0,screw/train/good/172.png,-12.921082
+screw,classifier (main version),0,screw/train/good/190.png,-19.487518
+screw,classifier (main version),0,screw/train/good/202.png,-15.559914
+screw,classifier (main version),0,screw/train/good/206.png,-16.35347
+screw,classifier (main version),0,screw/train/good/217.png,-12.936208
+screw,classifier (main version),0,screw/train/good/221.png,-15.726125
+screw,classifier (main version),0,screw/train/good/224.png,-9.950918
+screw,classifier (main version),0,screw/train/good/229.png,-17.090563
+screw,classifier (main version),0,screw/train/good/238.png,-11.884626
+screw,classifier (main version),0,screw/train/good/244.png,-8.576063
+screw,classifier (main version),0,screw/train/good/252.png,-13.217248
+screw,classifier (main version),0,screw/train/good/257.png,-12.530012
+screw,classifier (main version),0,screw/train/good/259.png,-6.8543863
+screw,classifier (main version),0,screw/train/good/289.png,-12.556098
+screw,classifier (main version),0,screw/train/good/292.png,-11.736221
+screw,classifier (main version),0,screw/train/good/294.png,-7.414179
+screw,classifier (main version),0,screw/train/good/314.png,-11.171835
+screw,classifier (main version),1,screw/train/good/025.png,-0.06819595
+screw,classifier (main version),1,screw/train/good/028.png,-3.1767068
+screw,classifier (main version),1,screw/train/good/039.png,-6.4742756
+screw,classifier (main version),1,screw/train/good/056.png,-5.743171
+screw,classifier (main version),1,screw/train/good/059.png,-3.695827
+screw,classifier (main version),1,screw/train/good/072.png,-8.155112
+screw,classifier (main version),1,screw/train/good/114.png,-0.64842653
+screw,classifier (main version),1,screw/train/good/126.png,-7.1834292
+screw,classifier (main version),1,screw/train/good/128.png,-4.312431
+screw,classifier (main version),1,screw/train/good/138.png,-6.6153855
+screw,classifier (main version),1,screw/train/good/141.png,-8.868841
+screw,classifier (main version),1,screw/train/good/143.png,-3.5362768
+screw,classifier (main version),1,screw/train/good/154.png,-4.8442273
+screw,classifier (main version),1,screw/train/good/156.png,-3.9283252
+screw,classifier (main version),1,screw/train/good/157.png,-3.7486875
+screw,classifier (main version),1,screw/train/good/172.png,-4.0246925
+screw,classifier (main version),1,screw/train/good/190.png,-9.315326
+screw,classifier (main version),1,screw/train/good/202.png,-4.1395807
+screw,classifier (main version),1,screw/train/good/206.png,-4.8610787
+screw,classifier (main version),1,screw/train/good/217.png,-4.649697
+screw,classifier (main version),1,screw/train/good/221.png,-6.9607224
+screw,classifier (main version),1,screw/train/good/224.png,-7.4247403
+screw,classifier (main version),1,screw/train/good/229.png,-9.585435
+screw,classifier (main version),1,screw/train/good/238.png,-8.296837
+screw,classifier (main version),1,screw/train/good/244.png,-5.0383143
+screw,classifier (main version),1,screw/train/good/252.png,-5.3875165
+screw,classifier (main version),1,screw/train/good/257.png,-4.899941
+screw,classifier (main version),1,screw/train/good/259.png,-2.869599
+screw,classifier (main version),1,screw/train/good/289.png,-0.7649847
+screw,classifier (main version),1,screw/train/good/292.png,-4.0304146
+screw,classifier (main version),1,screw/train/good/294.png,-1.426465
+screw,classifier (main version),1,screw/train/good/314.png,-2.370671
+screw,classifier (main version),2,screw/train/good/025.png,-10.820343
+screw,classifier (main version),2,screw/train/good/028.png,-6.292259
+screw,classifier (main version),2,screw/train/good/039.png,-14.801205
+screw,classifier (main version),2,screw/train/good/056.png,-13.160982
+screw,classifier (main version),2,screw/train/good/059.png,-7.8401623
+screw,classifier (main version),2,screw/train/good/072.png,-10.406764
+screw,classifier (main version),2,screw/train/good/114.png,-9.511933
+screw,classifier (main version),2,screw/train/good/126.png,-7.53021
+screw,classifier (main version),2,screw/train/good/128.png,-7.001445
+screw,classifier (main version),2,screw/train/good/138.png,-13.579342
+screw,classifier (main version),2,screw/train/good/141.png,-14.153173
+screw,classifier (main version),2,screw/train/good/143.png,-9.656954
+screw,classifier (main version),2,screw/train/good/154.png,-1.4523897
+screw,classifier (main version),2,screw/train/good/156.png,-8.551594
+screw,classifier (main version),2,screw/train/good/157.png,-9.880705
+screw,classifier (main version),2,screw/train/good/172.png,-7.0949697
+screw,classifier (main version),2,screw/train/good/190.png,-13.335394
+screw,classifier (main version),2,screw/train/good/202.png,-7.136565
+screw,classifier (main version),2,screw/train/good/206.png,-12.345268
+screw,classifier (main version),2,screw/train/good/217.png,-11.124052
+screw,classifier (main version),2,screw/train/good/221.png,-11.449266
+screw,classifier (main version),2,screw/train/good/224.png,-12.2083435
+screw,classifier (main version),2,screw/train/good/229.png,-14.965999
+screw,classifier (main version),2,screw/train/good/238.png,-14.146979
+screw,classifier (main version),2,screw/train/good/244.png,-12.041963
+screw,classifier (main version),2,screw/train/good/252.png,-10.010062
+screw,classifier (main version),2,screw/train/good/257.png,-5.8879337
+screw,classifier (main version),2,screw/train/good/259.png,1.3094466
+screw,classifier (main version),2,screw/train/good/289.png,-8.415592
+screw,classifier (main version),2,screw/train/good/292.png,-7.49594
+screw,classifier (main version),2,screw/train/good/294.png,0.32102716
+screw,classifier (main version),2,screw/train/good/314.png,-2.5064578
+screw,classifier (main version),3,screw/train/good/025.png,-16.36248
+screw,classifier (main version),3,screw/train/good/028.png,-11.637044
+screw,classifier (main version),3,screw/train/good/039.png,-16.250366
+screw,classifier (main version),3,screw/train/good/056.png,-12.395452
+screw,classifier (main version),3,screw/train/good/059.png,-7.976619
+screw,classifier (main version),3,screw/train/good/072.png,-14.857438
+screw,classifier (main version),3,screw/train/good/114.png,-10.624828
+screw,classifier (main version),3,screw/train/good/126.png,-13.124114
+screw,classifier (main version),3,screw/train/good/128.png,-13.257082
+screw,classifier (main version),3,screw/train/good/138.png,-10.046608
+screw,classifier (main version),3,screw/train/good/141.png,-15.352494
+screw,classifier (main version),3,screw/train/good/143.png,-10.7495575
+screw,classifier (main version),3,screw/train/good/154.png,-9.215415
+screw,classifier (main version),3,screw/train/good/156.png,-11.278668
+screw,classifier (main version),3,screw/train/good/157.png,-5.8624697
+screw,classifier (main version),3,screw/train/good/172.png,-11.763236
+screw,classifier (main version),3,screw/train/good/190.png,-15.671849
+screw,classifier (main version),3,screw/train/good/202.png,-12.304692
+screw,classifier (main version),3,screw/train/good/206.png,-8.101377
+screw,classifier (main version),3,screw/train/good/217.png,-8.95839
+screw,classifier (main version),3,screw/train/good/221.png,-12.278508
+screw,classifier (main version),3,screw/train/good/224.png,-4.52025
+screw,classifier (main version),3,screw/train/good/229.png,-17.3741
+screw,classifier (main version),3,screw/train/good/238.png,-13.260936
+screw,classifier (main version),3,screw/train/good/244.png,-11.72577
+screw,classifier (main version),3,screw/train/good/252.png,-16.748095
+screw,classifier (main version),3,screw/train/good/257.png,-11.638825
+screw,classifier (main version),3,screw/train/good/259.png,-7.3264346
+screw,classifier (main version),3,screw/train/good/289.png,-9.8404255
+screw,classifier (main version),3,screw/train/good/292.png,-15.230376
+screw,classifier (main version),3,screw/train/good/294.png,-7.0008783
+screw,classifier (main version),3,screw/train/good/314.png,-10.851211
+screw,classifier (main version),4,screw/train/good/025.png,-6.8628187
+screw,classifier (main version),4,screw/train/good/028.png,-5.5089984
+screw,classifier (main version),4,screw/train/good/039.png,-8.451232
+screw,classifier (main version),4,screw/train/good/056.png,-7.7720976
+screw,classifier (main version),4,screw/train/good/059.png,-8.757473
+screw,classifier (main version),4,screw/train/good/072.png,-8.907214
+screw,classifier (main version),4,screw/train/good/114.png,-3.327774
+screw,classifier (main version),4,screw/train/good/126.png,-2.9837365
+screw,classifier (main version),4,screw/train/good/128.png,-4.1746044
+screw,classifier (main version),4,screw/train/good/138.png,-8.6150055
+screw,classifier (main version),4,screw/train/good/141.png,-9.159552
+screw,classifier (main version),4,screw/train/good/143.png,-4.438758
+screw,classifier (main version),4,screw/train/good/154.png,-6.9578543
+screw,classifier (main version),4,screw/train/good/156.png,-8.239293
+screw,classifier (main version),4,screw/train/good/157.png,-7.275172
+screw,classifier (main version),4,screw/train/good/172.png,-5.490909
+screw,classifier (main version),4,screw/train/good/190.png,-6.2365975
+screw,classifier (main version),4,screw/train/good/202.png,-5.6198106
+screw,classifier (main version),4,screw/train/good/206.png,-8.520132
+screw,classifier (main version),4,screw/train/good/217.png,-9.250277
+screw,classifier (main version),4,screw/train/good/221.png,-5.8620563
+screw,classifier (main version),4,screw/train/good/224.png,-8.655779
+screw,classifier (main version),4,screw/train/good/229.png,-10.007394
+screw,classifier (main version),4,screw/train/good/238.png,-7.43406
+screw,classifier (main version),4,screw/train/good/244.png,-6.0285997
+screw,classifier (main version),4,screw/train/good/252.png,-6.473272
+screw,classifier (main version),4,screw/train/good/257.png,-2.7184494
+screw,classifier (main version),4,screw/train/good/259.png,-1.7981548
+screw,classifier (main version),4,screw/train/good/289.png,-8.367043
+screw,classifier (main version),4,screw/train/good/292.png,-2.111893
+screw,classifier (main version),4,screw/train/good/294.png,5.369453
+screw,classifier (main version),4,screw/train/good/314.png,0.024992751
+transistor,classifier (main version),0,transistor/train/good/017.png,-12.009454
+transistor,classifier (main version),0,transistor/train/good/019.png,-11.044046
+transistor,classifier (main version),0,transistor/train/good/026.png,-12.393158
+transistor,classifier (main version),0,transistor/train/good/040.png,-23.517532
+transistor,classifier (main version),0,transistor/train/good/085.png,-22.558924
+transistor,classifier (main version),0,transistor/train/good/086.png,-19.361784
+transistor,classifier (main version),0,transistor/train/good/095.png,-21.099573
+transistor,classifier (main version),0,transistor/train/good/106.png,-20.750622
+transistor,classifier (main version),0,transistor/train/good/107.png,-18.95688
+transistor,classifier (main version),0,transistor/train/good/127.png,-10.717545
+transistor,classifier (main version),0,transistor/train/good/139.png,-15.271408
+transistor,classifier (main version),0,transistor/train/good/148.png,-20.579103
+transistor,classifier (main version),0,transistor/train/good/150.png,-19.014648
+transistor,classifier (main version),0,transistor/train/good/156.png,-16.61854
+transistor,classifier (main version),0,transistor/train/good/163.png,-14.286496
+transistor,classifier (main version),0,transistor/train/good/170.png,-19.636993
+transistor,classifier (main version),0,transistor/train/good/177.png,-12.056809
+transistor,classifier (main version),0,transistor/train/good/198.png,-22.877842
+transistor,classifier (main version),0,transistor/train/good/199.png,-11.850834
+transistor,classifier (main version),0,transistor/train/good/204.png,-13.861876
+transistor,classifier (main version),0,transistor/train/good/212.png,-11.191783
+transistor,classifier (main version),1,transistor/train/good/017.png,-12.066835
+transistor,classifier (main version),1,transistor/train/good/019.png,-12.007303
+transistor,classifier (main version),1,transistor/train/good/026.png,-16.108423
+transistor,classifier (main version),1,transistor/train/good/040.png,-26.939814
+transistor,classifier (main version),1,transistor/train/good/085.png,-22.657381
+transistor,classifier (main version),1,transistor/train/good/086.png,-15.776373
+transistor,classifier (main version),1,transistor/train/good/095.png,-23.270748
+transistor,classifier (main version),1,transistor/train/good/106.png,-24.361706
+transistor,classifier (main version),1,transistor/train/good/107.png,-20.438852
+transistor,classifier (main version),1,transistor/train/good/127.png,-6.3443217
+transistor,classifier (main version),1,transistor/train/good/139.png,-14.853083
+transistor,classifier (main version),1,transistor/train/good/148.png,-24.977901
+transistor,classifier (main version),1,transistor/train/good/150.png,-21.97677
+transistor,classifier (main version),1,transistor/train/good/156.png,-19.947815
+transistor,classifier (main version),1,transistor/train/good/163.png,-16.635506
+transistor,classifier (main version),1,transistor/train/good/170.png,-21.541817
+transistor,classifier (main version),1,transistor/train/good/177.png,-18.13652
+transistor,classifier (main version),1,transistor/train/good/198.png,-23.601465
+transistor,classifier (main version),1,transistor/train/good/199.png,-10.692064
+transistor,classifier (main version),1,transistor/train/good/204.png,-16.560966
+transistor,classifier (main version),1,transistor/train/good/212.png,-13.635717
+transistor,classifier (main version),2,transistor/train/good/017.png,-13.574407
+transistor,classifier (main version),2,transistor/train/good/019.png,-11.565463
+transistor,classifier (main version),2,transistor/train/good/026.png,-14.016919
+transistor,classifier (main version),2,transistor/train/good/040.png,-28.965399
+transistor,classifier (main version),2,transistor/train/good/085.png,-26.655947
+transistor,classifier (main version),2,transistor/train/good/086.png,-20.299623
+transistor,classifier (main version),2,transistor/train/good/095.png,-25.723341
+transistor,classifier (main version),2,transistor/train/good/106.png,-25.319273
+transistor,classifier (main version),2,transistor/train/good/107.png,-21.462599
+transistor,classifier (main version),2,transistor/train/good/127.png,-12.712444
+transistor,classifier (main version),2,transistor/train/good/139.png,-15.823889
+transistor,classifier (main version),2,transistor/train/good/148.png,-26.344294
+transistor,classifier (main version),2,transistor/train/good/150.png,-22.182852
+transistor,classifier (main version),2,transistor/train/good/156.png,-24.522902
+transistor,classifier (main version),2,transistor/train/good/163.png,-16.92847
+transistor,classifier (main version),2,transistor/train/good/170.png,-24.087029
+transistor,classifier (main version),2,transistor/train/good/177.png,-13.207657
+transistor,classifier (main version),2,transistor/train/good/198.png,-28.468832
+transistor,classifier (main version),2,transistor/train/good/199.png,-13.214933
+transistor,classifier (main version),2,transistor/train/good/204.png,-16.037037
+transistor,classifier (main version),2,transistor/train/good/212.png,-12.752288
+transistor,classifier (main version),3,transistor/train/good/017.png,-10.946342
+transistor,classifier (main version),3,transistor/train/good/019.png,-13.573845
+transistor,classifier (main version),3,transistor/train/good/026.png,-12.763064
+transistor,classifier (main version),3,transistor/train/good/040.png,-30.078123
+transistor,classifier (main version),3,transistor/train/good/085.png,-26.53413
+transistor,classifier (main version),3,transistor/train/good/086.png,-18.998281
+transistor,classifier (main version),3,transistor/train/good/095.png,-26.542326
+transistor,classifier (main version),3,transistor/train/good/106.png,-29.16525
+transistor,classifier (main version),3,transistor/train/good/107.png,-25.538507
+transistor,classifier (main version),3,transistor/train/good/127.png,-12.512689
+transistor,classifier (main version),3,transistor/train/good/139.png,-21.652723
+transistor,classifier (main version),3,transistor/train/good/148.png,-28.322273
+transistor,classifier (main version),3,transistor/train/good/150.png,-25.412096
+transistor,classifier (main version),3,transistor/train/good/156.png,-22.161156
+transistor,classifier (main version),3,transistor/train/good/163.png,-17.331257
+transistor,classifier (main version),3,transistor/train/good/170.png,-25.168406
+transistor,classifier (main version),3,transistor/train/good/177.png,-16.09241
+transistor,classifier (main version),3,transistor/train/good/198.png,-30.872831
+transistor,classifier (main version),3,transistor/train/good/199.png,-14.512109
+transistor,classifier (main version),3,transistor/train/good/204.png,-12.938966
+transistor,classifier (main version),3,transistor/train/good/212.png,-15.535485
+transistor,classifier (main version),4,transistor/train/good/017.png,-17.745214
+transistor,classifier (main version),4,transistor/train/good/019.png,-17.35056
+transistor,classifier (main version),4,transistor/train/good/026.png,-23.09961
+transistor,classifier (main version),4,transistor/train/good/040.png,-29.746025
+transistor,classifier (main version),4,transistor/train/good/085.png,-24.360016
+transistor,classifier (main version),4,transistor/train/good/086.png,-15.893643
+transistor,classifier (main version),4,transistor/train/good/095.png,-24.90885
+transistor,classifier (main version),4,transistor/train/good/106.png,-25.52385
+transistor,classifier (main version),4,transistor/train/good/107.png,-24.18835
+transistor,classifier (main version),4,transistor/train/good/127.png,-10.189355
+transistor,classifier (main version),4,transistor/train/good/139.png,-16.91843
+transistor,classifier (main version),4,transistor/train/good/148.png,-29.56659
+transistor,classifier (main version),4,transistor/train/good/150.png,-23.003706
+transistor,classifier (main version),4,transistor/train/good/156.png,-27.481997
+transistor,classifier (main version),4,transistor/train/good/163.png,-23.01093
+transistor,classifier (main version),4,transistor/train/good/170.png,-32.573147
+transistor,classifier (main version),4,transistor/train/good/177.png,-17.253124
+transistor,classifier (main version),4,transistor/train/good/198.png,-32.56273
+transistor,classifier (main version),4,transistor/train/good/199.png,-19.6862
+transistor,classifier (main version),4,transistor/train/good/204.png,-17.830658
+transistor,classifier (main version),4,transistor/train/good/212.png,-15.465146
+carpet,classifier (main version),0,carpet/train/good/022.png,-16.371126
+carpet,classifier (main version),0,carpet/train/good/024.png,-16.482683
+carpet,classifier (main version),0,carpet/train/good/034.png,-17.741783
+carpet,classifier (main version),0,carpet/train/good/050.png,-16.763824
+carpet,classifier (main version),0,carpet/train/good/052.png,-15.582355
+carpet,classifier (main version),0,carpet/train/good/101.png,-14.33344
+carpet,classifier (main version),0,carpet/train/good/111.png,-14.575811
+carpet,classifier (main version),0,carpet/train/good/112.png,-11.849077
+carpet,classifier (main version),0,carpet/train/good/122.png,-13.877122
+carpet,classifier (main version),0,carpet/train/good/136.png,-14.89823
+carpet,classifier (main version),0,carpet/train/good/138.png,-15.555138
+carpet,classifier (main version),0,carpet/train/good/166.png,-16.635742
+carpet,classifier (main version),0,carpet/train/good/178.png,-15.399154
+carpet,classifier (main version),0,carpet/train/good/181.png,-13.130638
+carpet,classifier (main version),0,carpet/train/good/191.png,-19.980303
+carpet,classifier (main version),0,carpet/train/good/194.png,-16.514788
+carpet,classifier (main version),0,carpet/train/good/196.png,-17.742224
+carpet,classifier (main version),0,carpet/train/good/202.png,-15.085717
+carpet,classifier (main version),0,carpet/train/good/210.png,-18.549158
+carpet,classifier (main version),0,carpet/train/good/216.png,-18.223846
+carpet,classifier (main version),0,carpet/train/good/221.png,-16.795628
+carpet,classifier (main version),0,carpet/train/good/227.png,-16.516886
+carpet,classifier (main version),0,carpet/train/good/230.png,-16.39617
+carpet,classifier (main version),0,carpet/train/good/255.png,-18.621775
+carpet,classifier (main version),0,carpet/train/good/257.png,-17.510399
+carpet,classifier (main version),0,carpet/train/good/258.png,-16.232086
+carpet,classifier (main version),0,carpet/train/good/268.png,-18.754404
+carpet,classifier (main version),0,carpet/train/good/278.png,-17.784555
+carpet,classifier (main version),1,carpet/train/good/022.png,-15.617807
+carpet,classifier (main version),1,carpet/train/good/024.png,-16.026495
+carpet,classifier (main version),1,carpet/train/good/034.png,-15.060909
+carpet,classifier (main version),1,carpet/train/good/050.png,-15.51493
+carpet,classifier (main version),1,carpet/train/good/052.png,-14.391199
+carpet,classifier (main version),1,carpet/train/good/101.png,-15.837666
+carpet,classifier (main version),1,carpet/train/good/111.png,-14.764109
+carpet,classifier (main version),1,carpet/train/good/112.png,-11.596022
+carpet,classifier (main version),1,carpet/train/good/122.png,-15.304881
+carpet,classifier (main version),1,carpet/train/good/136.png,-15.3460865
+carpet,classifier (main version),1,carpet/train/good/138.png,-15.241288
+carpet,classifier (main version),1,carpet/train/good/166.png,-12.627079
+carpet,classifier (main version),1,carpet/train/good/178.png,-10.978035
+carpet,classifier (main version),1,carpet/train/good/181.png,-14.808632
+carpet,classifier (main version),1,carpet/train/good/191.png,-14.707728
+carpet,classifier (main version),1,carpet/train/good/194.png,-16.725355
+carpet,classifier (main version),1,carpet/train/good/196.png,-16.121576
+carpet,classifier (main version),1,carpet/train/good/202.png,-14.631374
+carpet,classifier (main version),1,carpet/train/good/210.png,-18.599352
+carpet,classifier (main version),1,carpet/train/good/216.png,-18.080761
+carpet,classifier (main version),1,carpet/train/good/221.png,-16.645847
+carpet,classifier (main version),1,carpet/train/good/227.png,-16.897474
+carpet,classifier (main version),1,carpet/train/good/230.png,-18.556555
+carpet,classifier (main version),1,carpet/train/good/255.png,-15.282372
+carpet,classifier (main version),1,carpet/train/good/257.png,-14.903963
+carpet,classifier (main version),1,carpet/train/good/258.png,-17.131615
+carpet,classifier (main version),1,carpet/train/good/268.png,-16.599085
+carpet,classifier (main version),1,carpet/train/good/278.png,-13.27268
+carpet,classifier (main version),2,carpet/train/good/022.png,-13.5991745
+carpet,classifier (main version),2,carpet/train/good/024.png,-14.940975
+carpet,classifier (main version),2,carpet/train/good/034.png,-14.1322
+carpet,classifier (main version),2,carpet/train/good/050.png,-15.746776
+carpet,classifier (main version),2,carpet/train/good/052.png,-13.69458
+carpet,classifier (main version),2,carpet/train/good/101.png,-12.172859
+carpet,classifier (main version),2,carpet/train/good/111.png,-14.2989235
+carpet,classifier (main version),2,carpet/train/good/112.png,-9.723504
+carpet,classifier (main version),2,carpet/train/good/122.png,-14.518159
+carpet,classifier (main version),2,carpet/train/good/136.png,-14.322553
+carpet,classifier (main version),2,carpet/train/good/138.png,-14.779022
+carpet,classifier (main version),2,carpet/train/good/166.png,-14.662405
+carpet,classifier (main version),2,carpet/train/good/178.png,-12.805168
+carpet,classifier (main version),2,carpet/train/good/181.png,-13.535389
+carpet,classifier (main version),2,carpet/train/good/191.png,-15.638109
+carpet,classifier (main version),2,carpet/train/good/194.png,-15.60631
+carpet,classifier (main version),2,carpet/train/good/196.png,-15.52409
+carpet,classifier (main version),2,carpet/train/good/202.png,-14.827698
+carpet,classifier (main version),2,carpet/train/good/210.png,-16.837852
+carpet,classifier (main version),2,carpet/train/good/216.png,-15.386488
+carpet,classifier (main version),2,carpet/train/good/221.png,-15.675147
+carpet,classifier (main version),2,carpet/train/good/227.png,-15.647191
+carpet,classifier (main version),2,carpet/train/good/230.png,-15.746425
+carpet,classifier (main version),2,carpet/train/good/255.png,-15.662391
+carpet,classifier (main version),2,carpet/train/good/257.png,-14.582502
+carpet,classifier (main version),2,carpet/train/good/258.png,-15.890354
+carpet,classifier (main version),2,carpet/train/good/268.png,-14.9904
+carpet,classifier (main version),2,carpet/train/good/278.png,-15.662117
+carpet,classifier (main version),3,carpet/train/good/022.png,-13.684495
+carpet,classifier (main version),3,carpet/train/good/024.png,-16.315866
+carpet,classifier (main version),3,carpet/train/good/034.png,-11.82385
+carpet,classifier (main version),3,carpet/train/good/050.png,-16.02194
+carpet,classifier (main version),3,carpet/train/good/052.png,-14.60098
+carpet,classifier (main version),3,carpet/train/good/101.png,-14.0882635
+carpet,classifier (main version),3,carpet/train/good/111.png,-13.912518
+carpet,classifier (main version),3,carpet/train/good/112.png,-12.889825
+carpet,classifier (main version),3,carpet/train/good/122.png,-14.705398
+carpet,classifier (main version),3,carpet/train/good/136.png,-14.964874
+carpet,classifier (main version),3,carpet/train/good/138.png,-14.384004
+carpet,classifier (main version),3,carpet/train/good/166.png,-13.714402
+carpet,classifier (main version),3,carpet/train/good/178.png,-13.065404
+carpet,classifier (main version),3,carpet/train/good/181.png,-10.780042
+carpet,classifier (main version),3,carpet/train/good/191.png,-15.015014
+carpet,classifier (main version),3,carpet/train/good/194.png,-14.567987
+carpet,classifier (main version),3,carpet/train/good/196.png,-15.587552
+carpet,classifier (main version),3,carpet/train/good/202.png,-13.561042
+carpet,classifier (main version),3,carpet/train/good/210.png,-16.81054
+carpet,classifier (main version),3,carpet/train/good/216.png,-15.265859
+carpet,classifier (main version),3,carpet/train/good/221.png,-14.6565895
+carpet,classifier (main version),3,carpet/train/good/227.png,-15.305935
+carpet,classifier (main version),3,carpet/train/good/230.png,-15.616307
+carpet,classifier (main version),3,carpet/train/good/255.png,-16.335972
+carpet,classifier (main version),3,carpet/train/good/257.png,-14.128354
+carpet,classifier (main version),3,carpet/train/good/258.png,-14.717564
+carpet,classifier (main version),3,carpet/train/good/268.png,-15.859748
+carpet,classifier (main version),3,carpet/train/good/278.png,-15.435534
+carpet,classifier (main version),4,carpet/train/good/022.png,-13.724295
+carpet,classifier (main version),4,carpet/train/good/024.png,-16.067755
+carpet,classifier (main version),4,carpet/train/good/034.png,-15.214846
+carpet,classifier (main version),4,carpet/train/good/050.png,-15.210203
+carpet,classifier (main version),4,carpet/train/good/052.png,-14.9874935
+carpet,classifier (main version),4,carpet/train/good/101.png,-12.18384
+carpet,classifier (main version),4,carpet/train/good/111.png,-13.593246
+carpet,classifier (main version),4,carpet/train/good/112.png,-10.484579
+carpet,classifier (main version),4,carpet/train/good/122.png,-14.197751
+carpet,classifier (main version),4,carpet/train/good/136.png,-13.055605
+carpet,classifier (main version),4,carpet/train/good/138.png,-14.098381
+carpet,classifier (main version),4,carpet/train/good/166.png,-14.593346
+carpet,classifier (main version),4,carpet/train/good/178.png,-14.284381
+carpet,classifier (main version),4,carpet/train/good/181.png,-14.117058
+carpet,classifier (main version),4,carpet/train/good/191.png,-16.37129
+carpet,classifier (main version),4,carpet/train/good/194.png,-16.042105
+carpet,classifier (main version),4,carpet/train/good/196.png,-16.556814
+carpet,classifier (main version),4,carpet/train/good/202.png,-12.585659
+carpet,classifier (main version),4,carpet/train/good/210.png,-17.724955
+carpet,classifier (main version),4,carpet/train/good/216.png,-15.894075
+carpet,classifier (main version),4,carpet/train/good/221.png,-16.414976
+carpet,classifier (main version),4,carpet/train/good/227.png,-14.756843
+carpet,classifier (main version),4,carpet/train/good/230.png,-17.643053
+carpet,classifier (main version),4,carpet/train/good/255.png,-17.187918
+carpet,classifier (main version),4,carpet/train/good/257.png,-14.526209
+carpet,classifier (main version),4,carpet/train/good/258.png,-14.595323
+carpet,classifier (main version),4,carpet/train/good/268.png,-16.769924
+carpet,classifier (main version),4,carpet/train/good/278.png,-14.649191
+grid,classifier (main version),0,grid/train/good/021.png,-4.9255943
+grid,classifier (main version),0,grid/train/good/023.png,-23.58797
+grid,classifier (main version),0,grid/train/good/032.png,-11.762491
+grid,classifier (main version),0,grid/train/good/047.png,-25.27565
+grid,classifier (main version),0,grid/train/good/049.png,-8.728296
+grid,classifier (main version),0,grid/train/good/096.png,-16.405415
+grid,classifier (main version),0,grid/train/good/105.png,-12.33103
+grid,classifier (main version),0,grid/train/good/106.png,-25.758053
+grid,classifier (main version),0,grid/train/good/116.png,-12.689201
+grid,classifier (main version),0,grid/train/good/129.png,-19.255306
+grid,classifier (main version),0,grid/train/good/130.png,-13.06398
+grid,classifier (main version),0,grid/train/good/131.png,-31.87224
+grid,classifier (main version),0,grid/train/good/157.png,-14.923575
+grid,classifier (main version),0,grid/train/good/169.png,-21.989706
+grid,classifier (main version),0,grid/train/good/171.png,-14.280179
+grid,classifier (main version),0,grid/train/good/181.png,-15.883066
+grid,classifier (main version),0,grid/train/good/184.png,-8.113419
+grid,classifier (main version),0,grid/train/good/185.png,-13.674105
+grid,classifier (main version),0,grid/train/good/191.png,-18.058762
+grid,classifier (main version),0,grid/train/good/199.png,-29.174667
+grid,classifier (main version),0,grid/train/good/205.png,-4.0043793
+grid,classifier (main version),0,grid/train/good/209.png,-16.103401
+grid,classifier (main version),0,grid/train/good/215.png,-7.0231547
+grid,classifier (main version),0,grid/train/good/242.png,-13.524532
+grid,classifier (main version),0,grid/train/good/243.png,-5.9733295
+grid,classifier (main version),0,grid/train/good/244.png,-19.654106
+grid,classifier (main version),1,grid/train/good/021.png,-13.293507
+grid,classifier (main version),1,grid/train/good/023.png,-20.302275
+grid,classifier (main version),1,grid/train/good/032.png,-17.469126
+grid,classifier (main version),1,grid/train/good/047.png,-22.658087
+grid,classifier (main version),1,grid/train/good/049.png,-4.440787
+grid,classifier (main version),1,grid/train/good/096.png,-17.18378
+grid,classifier (main version),1,grid/train/good/105.png,-13.597786
+grid,classifier (main version),1,grid/train/good/106.png,-15.67472
+grid,classifier (main version),1,grid/train/good/116.png,-18.23297
+grid,classifier (main version),1,grid/train/good/129.png,-24.89423
+grid,classifier (main version),1,grid/train/good/130.png,-12.11518
+grid,classifier (main version),1,grid/train/good/131.png,-14.358096
+grid,classifier (main version),1,grid/train/good/157.png,-7.4718804
+grid,classifier (main version),1,grid/train/good/169.png,-23.735802
+grid,classifier (main version),1,grid/train/good/171.png,-11.850122
+grid,classifier (main version),1,grid/train/good/181.png,-20.776278
+grid,classifier (main version),1,grid/train/good/184.png,-9.990265
+grid,classifier (main version),1,grid/train/good/185.png,-15.297006
+grid,classifier (main version),1,grid/train/good/191.png,-19.03522
+grid,classifier (main version),1,grid/train/good/199.png,-28.330341
+grid,classifier (main version),1,grid/train/good/205.png,-12.711972
+grid,classifier (main version),1,grid/train/good/209.png,-24.42286
+grid,classifier (main version),1,grid/train/good/215.png,-7.234662
+grid,classifier (main version),1,grid/train/good/242.png,-11.422145
+grid,classifier (main version),1,grid/train/good/243.png,-11.037341
+grid,classifier (main version),1,grid/train/good/244.png,-23.331886
+grid,classifier (main version),2,grid/train/good/021.png,-2.4680927
+grid,classifier (main version),2,grid/train/good/023.png,-1.849274
+grid,classifier (main version),2,grid/train/good/032.png,-15.220583
+grid,classifier (main version),2,grid/train/good/047.png,-5.632719
+grid,classifier (main version),2,grid/train/good/049.png,-15.408459
+grid,classifier (main version),2,grid/train/good/096.png,-4.2640204
+grid,classifier (main version),2,grid/train/good/105.png,-16.721094
+grid,classifier (main version),2,grid/train/good/106.png,-18.566847
+grid,classifier (main version),2,grid/train/good/116.png,-17.753656
+grid,classifier (main version),2,grid/train/good/129.png,-9.565735
+grid,classifier (main version),2,grid/train/good/130.png,-3.0424871
+grid,classifier (main version),2,grid/train/good/131.png,-11.412875
+grid,classifier (main version),2,grid/train/good/157.png,-9.616216
+grid,classifier (main version),2,grid/train/good/169.png,-23.498358
+grid,classifier (main version),2,grid/train/good/171.png,-3.0324862
+grid,classifier (main version),2,grid/train/good/181.png,-27.24526
+grid,classifier (main version),2,grid/train/good/184.png,-5.2070756
+grid,classifier (main version),2,grid/train/good/185.png,-5.123898
+grid,classifier (main version),2,grid/train/good/191.png,-13.569166
+grid,classifier (main version),2,grid/train/good/199.png,-17.342985
+grid,classifier (main version),2,grid/train/good/205.png,-2.354296
+grid,classifier (main version),2,grid/train/good/209.png,-8.692777
+grid,classifier (main version),2,grid/train/good/215.png,-2.6878476
+grid,classifier (main version),2,grid/train/good/242.png,-21.39524
+grid,classifier (main version),2,grid/train/good/243.png,-0.95407295
+grid,classifier (main version),2,grid/train/good/244.png,-14.940107
+grid,classifier (main version),3,grid/train/good/021.png,-8.697476
+grid,classifier (main version),3,grid/train/good/023.png,-22.22111
+grid,classifier (main version),3,grid/train/good/032.png,-25.240305
+grid,classifier (main version),3,grid/train/good/047.png,-7.907115
+grid,classifier (main version),3,grid/train/good/049.png,-22.530815
+grid,classifier (main version),3,grid/train/good/096.png,-14.038057
+grid,classifier (main version),3,grid/train/good/105.png,-23.523525
+grid,classifier (main version),3,grid/train/good/106.png,-23.048864
+grid,classifier (main version),3,grid/train/good/116.png,-25.72843
+grid,classifier (main version),3,grid/train/good/129.png,-11.339596
+grid,classifier (main version),3,grid/train/good/130.png,-10.189535
+grid,classifier (main version),3,grid/train/good/131.png,-13.537775
+grid,classifier (main version),3,grid/train/good/157.png,-11.899424
+grid,classifier (main version),3,grid/train/good/169.png,-21.468897
+grid,classifier (main version),3,grid/train/good/171.png,-11.088665
+grid,classifier (main version),3,grid/train/good/181.png,-24.04431
+grid,classifier (main version),3,grid/train/good/184.png,-9.750071
+grid,classifier (main version),3,grid/train/good/185.png,-11.739191
+grid,classifier (main version),3,grid/train/good/191.png,-3.5992436
+grid,classifier (main version),3,grid/train/good/199.png,-16.60088
+grid,classifier (main version),3,grid/train/good/205.png,-9.064943
+grid,classifier (main version),3,grid/train/good/209.png,-12.565748
+grid,classifier (main version),3,grid/train/good/215.png,-6.88569
+grid,classifier (main version),3,grid/train/good/242.png,-19.873919
+grid,classifier (main version),3,grid/train/good/243.png,-9.101141
+grid,classifier (main version),3,grid/train/good/244.png,-4.887663
+grid,classifier (main version),4,grid/train/good/021.png,-11.302087
+grid,classifier (main version),4,grid/train/good/023.png,-11.990526
+grid,classifier (main version),4,grid/train/good/032.png,-9.377955
+grid,classifier (main version),4,grid/train/good/047.png,-9.801854
+grid,classifier (main version),4,grid/train/good/049.png,-22.921228
+grid,classifier (main version),4,grid/train/good/096.png,-10.127821
+grid,classifier (main version),4,grid/train/good/105.png,-10.031848
+grid,classifier (main version),4,grid/train/good/106.png,-10.741838
+grid,classifier (main version),4,grid/train/good/116.png,-13.106
+grid,classifier (main version),4,grid/train/good/129.png,-16.096136
+grid,classifier (main version),4,grid/train/good/130.png,-3.4481578
+grid,classifier (main version),4,grid/train/good/131.png,-11.375964
+grid,classifier (main version),4,grid/train/good/157.png,-17.432253
+grid,classifier (main version),4,grid/train/good/169.png,-13.467998
+grid,classifier (main version),4,grid/train/good/171.png,-5.2933054
+grid,classifier (main version),4,grid/train/good/181.png,-8.407031
+grid,classifier (main version),4,grid/train/good/184.png,-11.681139
+grid,classifier (main version),4,grid/train/good/185.png,-9.15075
+grid,classifier (main version),4,grid/train/good/191.png,-19.459337
+grid,classifier (main version),4,grid/train/good/199.png,-17.478212
+grid,classifier (main version),4,grid/train/good/205.png,-8.701972
+grid,classifier (main version),4,grid/train/good/209.png,-19.688955
+grid,classifier (main version),4,grid/train/good/215.png,-11.341986
+grid,classifier (main version),4,grid/train/good/242.png,-14.9803
+grid,classifier (main version),4,grid/train/good/243.png,-9.684716
+grid,classifier (main version),4,grid/train/good/244.png,-17.03254

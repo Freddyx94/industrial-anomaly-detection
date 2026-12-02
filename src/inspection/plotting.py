@@ -25,6 +25,12 @@ MASK = "#e34948"  # outline of a ground-truth defect mask
 SEQUENTIAL_CMAP = LinearSegmentedColormap.from_list(
     "sequential_blue", ["#fcfcfb", "#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
 
+# Two hues around a neutral middle for values with a sign (Stage 4: a position's share of the
+# defect logit): blue pushes towards "good", orange towards "defect", light grey is 0. Use it with
+# limits symmetric around 0, so that 0 sits in the middle.
+DIVERGING_CMAP = LinearSegmentedColormap.from_list(
+    "diverging_blue_orange", ["#1c5cab", "#86b6ef", "#f0efea", "#f4a37c", "#c44a12"])
+
 
 def apply_style() -> None:
     """Quiet axes and grid, readable font sizes; call once at the top of a notebook."""

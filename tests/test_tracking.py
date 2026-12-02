@@ -1,10 +1,11 @@
-"""MLflow setup: runs land in the given folder, and a second call reuses the experiment."""
+"""MLflow setup: runs land in the given folder, a second call reuses the experiment, and older runs
+of the same name can be replaced."""
 
 from pathlib import Path
 
 import mlflow
 
-from inspection.tracking import start_experiment
+from inspection.tracking import delete_runs_named, start_experiment
 
 
 def test_runs_are_stored_in_the_given_folder(tmp_path: Path) -> None:
@@ -19,3 +20,14 @@ def test_runs_are_stored_in_the_given_folder(tmp_path: Path) -> None:
     assert stored.data.params == {"latent_channels": "32"}
     assert stored.data.metrics == {"val_loss": 0.01}
     assert Path(stored.info.artifact_uri.removeprefix("file://")).is_relative_to(folder)
+
+
+def test_delete_runs_named_keeps_other_names(tmp_path: Path) -> None:
+    experiment_id = start_experiment("test", tmp_path / "mlruns")
+    for name in ("evaluation", "evaluation", "other"):
+        with mlflow.start_run(run_name=name):
+            mlflow.log_metric("x", 1.0)
+    assert delete_runs_named(experiment_id, "evaluation") == 2
+    remaining = mlflow.search_runs([experiment_id], output_format="list")
+    assert [run.info.run_name for run in remaining] == ["other"]
+    assert delete_runs_named(experiment_id, "evaluation") == 0  # deleted runs are not found again
