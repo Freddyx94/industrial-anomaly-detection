@@ -9,15 +9,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
 from PIL import Image
 
-from helpers import SIZE
-from inspection.features import load_backbone
-from inspection.patchcore import PatchCore
-from inspection.predict import save_serving_model
-
-CPU = torch.device("cpu")
+from inspection.stand_in import build_stand_in_model
 
 
 def _save_png(path: Path, array: np.ndarray) -> None:
@@ -44,16 +38,7 @@ def tiny_mvtec(tmp_path: Path) -> Path:
 
 @pytest.fixture(scope="session")
 def stand_in(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """A folder with one served model, category "widget", built like the real ones: a memory
-    bank of all patches of 3 random-texture training images, and a threshold from 4 other
-    random-texture "validation" images."""
-    g = torch.Generator().manual_seed(0)
-    train = torch.randint(0, 256, (3, 3, SIZE, SIZE), dtype=torch.uint8, generator=g)
-    validation = torch.randint(0, 256, (4, 3, SIZE, SIZE), dtype=torch.uint8, generator=g)
-    model = PatchCore(load_backbone("resnet18", None, CPU), ["layer2", "layer3"], neighbourhood=3, sigma=1,
-                      image_size=SIZE, device=CPU)
-    model.fit(train, coreset_fraction=1.0, projection_dim=None, seed=0)
-    validation_scores = model.predict(validation)[1].numpy()
+    """A folder with one stand-in served model, category "widget" (see inspection.stand_in),
+    plus its training images, threshold and validation scores."""
     folder = tmp_path_factory.mktemp("serving")
-    threshold = save_serving_model(folder / "widget.pt", "widget", "resnet18", model, None, validation_scores, 95)
-    return {"folder": folder, "train": train, "threshold": threshold, "validation_scores": validation_scores}
+    return {"folder": folder, **build_stand_in_model(folder, "widget")}

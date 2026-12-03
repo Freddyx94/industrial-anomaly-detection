@@ -3,7 +3,7 @@
 import torch
 from PIL import Image
 
-SIZE = 64  # image size of the stand-in served model (conftest.py, fixture stand_in)
+from inspection.stand_in import SIZE  # noqa: F401  (image size of the stand-in model)
 
 
 def to_pil(image: torch.Tensor) -> Image.Image:

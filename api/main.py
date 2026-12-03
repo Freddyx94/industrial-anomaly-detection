@@ -20,9 +20,11 @@ Bad input gets a clear status code and message, never a crash:
 
 import base64
 import io
+import os
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -120,10 +122,19 @@ def create_app(inspector: Inspector, heatmap_low: float, max_upload_bytes: int, 
 
 
 def app_from_config() -> FastAPI:
-    """The app with the real models and the settings in config.yaml (section serving)."""
+    """The app with the settings in config.yaml (section serving).
+
+    Two environment variables change where the models come from, without editing config.yaml:
+      INSPECTION_SERVING_DIR=<folder>  model files from this folder (default: paths.serving_dir)
+      INSPECTION_RANDOM_WEIGHTS=1      random backbone weights instead of ImageNet's. Only for the
+                                       stand-in model of inspection.stand_in (CI): the Inspector
+                                       refuses real model files with random weights.
+    """
     config = load_config()
     paths, serving = config["paths"], config["serving"]
-    inspector = Inspector(project_path(paths["serving_dir"]), project_path(paths["pretrained_dir"]), get_device())
+    serving_dir = os.environ.get("INSPECTION_SERVING_DIR") or project_path(paths["serving_dir"])
+    weights_dir = None if os.environ.get("INSPECTION_RANDOM_WEIGHTS") == "1" else project_path(paths["pretrained_dir"])
+    inspector = Inspector(Path(serving_dir), weights_dir, get_device())
     return create_app(inspector, serving["heatmap_low"], int(serving["max_upload_mb"] * 1e6),
                       serving["min_side_px"], int(serving["max_megapixels"] * 1e6))
 

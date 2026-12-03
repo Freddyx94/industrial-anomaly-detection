@@ -1,0 +1,434 @@
+{
+  "info": {
+    "_postman_id": "5f0f8f5e-3b7a-4d43-9a3e-6a2f0c1d7e21",
+    "name": "Visual quality inspection API",
+    "description": "Tests for the FastAPI service in api/ (Stage 5). Every request has tests; run them all with the Collection Runner in Postman, or from the terminal with scripts/run_postman_tests.sh (Newman).\n\nEnvironments: 'Local API, real models' (category bottle, after scripts/export_serving_models.py) and 'CI, stand-in model' (category widget, no dataset needed).\n\nExample files in postman/examples/ are generated (scripts/make_postman_examples.py), not MVTec photos (licence). For file uploads in the Postman app, set Settings > General > Working directory to the project folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Service",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('service says ok', () => pm.expect(body.status).to.eql('ok'));",
+                  "pm.test('device is cuda, mps or cpu', () => pm.expect(['cuda', 'mps', 'cpu']).to.include(body.device));",
+                  "pm.test('at least one category has a model', () => pm.expect(body.categories).to.be.at.least(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Is the service up, and does it have model files?"
+          }
+        },
+        {
+          "name": "Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', () => pm.response.to.have.status(200));",
+                  "const categories = pm.response.json().categories;",
+                  "pm.test('list of categories is not empty', () => pm.expect(categories).to.be.an('array').that.is.not.empty);",
+                  "pm.test('the environment\\'s category is served', () => {",
+                  "  pm.expect(categories.map(c => c.name)).to.include(pm.variables.get('category'));",
+                  "});",
+                  "pm.test('every threshold is a positive number', () => {",
+                  "  categories.forEach(c => pm.expect(c.threshold).to.be.a('number').and.above(0));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "description": "The categories the service can inspect, with their thresholds."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inspect a photo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// The response format of POST /inspect (api/schemas.py, InspectResult).",
+              "const schema = {",
+              "  type: 'object',",
+              "  required: ['category', 'score', 'decision', 'distance', 'threshold', 'heatmap_png_base64', 'inference_ms'],",
+              "  properties: {",
+              "    category: { type: 'string' },",
+              "    score: { type: 'number', minimum: 0, maximum: 1 },",
+              "    decision: { enum: ['good', 'defect'] },",
+              "    distance: { type: 'number', minimum: 0 },",
+              "    threshold: { type: 'number', exclusiveMinimum: 0 },",
+              "    heatmap_png_base64: { type: 'string', minLength: 1 },",
+              "    inference_ms: { type: 'number', minimum: 0 }",
+              "  }",
+              "};",
+              "",
+              "pm.test('status code is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('response has the documented format', () => pm.response.to.have.jsonSchema(schema));",
+              "pm.test('score is between 0 and 1', () => pm.expect(body.score).to.be.a('number').and.within(0, 1));",
+              "pm.test('decision follows the score (defect above 0.5)', () => {",
+              "  pm.expect(body.decision).to.eql(body.score > 0.5 ? 'defect' : 'good');",
+              "});",
+              "pm.test('the requested category is answered', () => {",
+              "  pm.expect(body.category).to.eql(pm.variables.get('category'));",
+              "});",
+              "pm.test('heatmap is a PNG file in base64', () => {",
+              "  // Every PNG file starts with the same 8 bytes; in base64 they read iVBORw0KGgo.",
+              "  pm.expect(body.heatmap_png_base64.startsWith('iVBORw0KGgo')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "description": "The tests of this folder run after each of its requests.",
+      "item": [
+        {
+          "name": "Inspect a PNG photo",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "A generated photo of a washer, as PNG.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "{{category}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/examples/generated_part.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Inspect a JPEG photo",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "The same photo as JPEG.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "{{category}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/examples/generated_part.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad input",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Every error of this folder must come with a message a person can act on.",
+              "pm.test('error has a detail message', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+            ]
+          }
+        }
+      ],
+      "description": "Each request sends something the API must refuse, with the right status code.",
+      "item": [
+        {
+          "name": "Text file instead of a photo (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 422', () => pm.response.to.have.status(422));",
+                  "const detail = pm.response.json().detail;",
+                  "pm.test('says it is not an image', () => pm.expect(detail).to.include('not a readable image'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "The bytes decide the type, not the file name.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "{{category}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/examples/not_a_photo.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GIF instead of PNG or JPEG (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 422', () => pm.response.to.have.status(422));",
+                  "const detail = pm.response.json().detail;",
+                  "pm.test('names the refused type', () => pm.expect(detail).to.include('GIF'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "A real image, but not an accepted type.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "{{category}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/examples/generated_part.gif"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Photo too small (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 422', () => pm.response.to.have.status(422));",
+                  "const detail = pm.response.json().detail;",
+                  "pm.test('gives the minimum size', () => pm.expect(detail).to.include('at least'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "32 x 32 pixels, below the minimum of 64.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "{{category}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/examples/too_small.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown category (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 404', () => pm.response.to.have.status(404));",
+                  "const detail = pm.response.json().detail;",
+                  "pm.test('lists the available categories', () => {",
+                  "  pm.expect(detail).to.include(pm.variables.get('category'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "No model for this category.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "gearbox",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/examples/generated_part.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Missing file (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 422', () => pm.response.to.have.status(422));",
+                  "const detail = pm.response.json().detail;",
+                  "pm.test('names the missing field', () => pm.expect(detail[0].loc).to.include('file'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Only the category is sent.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "{{category}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspect"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
