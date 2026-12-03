@@ -59,3 +59,15 @@ def test_only_requested_stages_are_returned_in_batches(resnet18: torch.nn.Module
 def test_unknown_layer_is_rejected(resnet18: torch.nn.Module) -> None:
     with pytest.raises(ValueError, match="unknown layers"):
         stage_outputs(resnet18, torch.zeros(1, 3, 32, 32), ["layer5"])
+
+
+def test_random_test_weights_are_always_the_same_and_leave_the_random_state_alone() -> None:
+    """Stage 5 tests save a model built on random weights and load it again: the weights must
+    repeat. Drawing them must not change what other code draws next."""
+    torch.manual_seed(1)
+    expected_next = torch.rand(3)
+    torch.manual_seed(1)
+    first = load_backbone("resnet18", weights_dir=None, device=CPU)
+    assert torch.equal(torch.rand(3), expected_next)
+    second = load_backbone("resnet18", weights_dir=None, device=CPU)
+    assert all(torch.equal(a, b) for a, b in zip(first.state_dict().values(), second.state_dict().values()))

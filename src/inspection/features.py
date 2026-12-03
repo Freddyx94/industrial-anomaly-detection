@@ -34,6 +34,8 @@ def load_backbone(name: str, weights_dir: Path | None, device: torch.device) -> 
     The weights file is downloaded into weights_dir on first use (torchvision's official URL);
     its checksum (part of the file name) is verified, so a damaged download fails loudly.
     weights_dir=None gives random weights: only for tests, which must not download anything.
+    They are always the same random weights (seed 0, drawn without touching the global random
+    state), so a test can save a model built on them and load it again later.
 
     Why eval(): batch norm then uses the averages stored during ImageNet training instead of the
     statistics of the current batch, so an image's features do not depend on the other images
@@ -41,6 +43,10 @@ def load_backbone(name: str, weights_dir: Path | None, device: torch.device) -> 
     """
     if name not in BACKBONE_WEIGHTS:
         raise ValueError(f"unknown backbone {name!r}; choose from {sorted(BACKBONE_WEIGHTS)}")
+    if weights_dir is None:
+        with torch.random.fork_rng(devices=[]):  # the global CPU random state is restored afterwards
+            torch.manual_seed(0)
+            return get_model(name, weights=None).to(device).eval()
     model = get_model(name, weights=None)
     if weights_dir is not None:
         state = torch.hub.load_state_dict_from_url(

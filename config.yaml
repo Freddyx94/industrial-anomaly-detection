@@ -11,6 +11,7 @@ paths:
   figures_dir: docs/images     # a few README figures, committed with dataset credit
   mlflow_dir: mlruns           # MLflow runs: mlflow.db + artifacts/ (git-ignored)
   pretrained_dir: models/pretrained  # ImageNet weights downloaded from torchvision (git-ignored)
+  serving_dir: models/serving  # Stage 5: one model file per category for the API and demo (git-ignored)
   # Only for scripts/check_official_metrics.py (git-ignored, see the setup steps in that script):
   official_eval_dir: data/mvtec_ad_evaluation          # MVTec's official evaluation code
   official_eval_packages: data/official_eval_packages  # its two extra packages, tifffile and tqdm
@@ -104,3 +105,14 @@ thresholds:
   # only (the "val" subset); the test images only show what the threshold does.
   percentile: 95          # main rule: aims at about 5% of good items rejected
   strict_percentile: 100  # second line: the highest validation score (no validation image rejected)
+
+serving:
+  # Stage 5. Chosen by Saheed on 2026-12-02 from the Stage 4 results (FINDINGS.md): at the
+  # 95th-percentile threshold, WideResNet-50-2 catches almost as many defects as the classifier
+  # with half the false rejects, needs no defect photos, and its maps find the defect.
+  backbone: wide_resnet50_2  # the memory banks of notebooks/03 (patchcore settings above)
+  # Threshold: thresholds.percentile of the good validation scores (Stage 4), never re-tuned.
+  # Heatmap (display only, no decision): a pixel is coloured from this share of the threshold
+  # upwards, fully at the threshold. Chosen on good validation photos (2026-12-03): 90% of their
+  # pixels lie below 0.53 to 0.72 of the threshold, so 0.8 leaves most of a good photo uncoloured.
+  heatmap_low: 0.8
