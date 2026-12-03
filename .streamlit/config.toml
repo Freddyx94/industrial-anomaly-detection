@@ -1,0 +1,8 @@
+# Streamlit settings for the demo (app/demo.py); read when `streamlit run` starts in this folder.
+
+[browser]
+gatherUsageStats = false  # do not send usage statistics to Streamlit
+
+[server]
+maxUploadSize = 10      # MB: the same limit as the API (config.yaml, serving.max_upload_mb)
+address = "localhost"   # only this machine can open the demo; Docker overrides it (step 5)

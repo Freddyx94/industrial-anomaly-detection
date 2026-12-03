@@ -11,14 +11,17 @@ good validation images). scripts/export_serving_models.py writes these files.
 """
 
 import io
+import os
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
 
+from inspection.config import project_path
+from inspection.device import get_device
 from inspection.features import BACKBONE_WEIGHTS, load_backbone
 from inspection.patchcore import PatchCore
 from inspection.thresholds import threshold_from_good
@@ -172,6 +175,12 @@ class Inspector:
         return {"backbone": saved["backbone"], "threshold": float(saved["threshold"]),
                 "percentile": float(saved["percentile"]), "validation_images": len(saved["validation_scores"])}
 
+    def validation_scores(self, category: str) -> np.ndarray:
+        """The image scores of the good validation photos the threshold came from (the demo
+        shows where a new photo lies among them)."""
+        with self._lock:
+            return self._model(category)[1]["validation_scores"].numpy()
+
     def inspect(self, image: Image.Image, category: str) -> Inspection:
         """Score one photo of the given category. Raises KeyError for an unknown category."""
         with self._lock:
@@ -182,6 +191,51 @@ class Inspector:
         return Inspection(category=category, score=defect_score(distance, threshold), distance=distance,
                           threshold=threshold, is_defect=distance > threshold,  # as thresholds.decide
                           anomaly_map=maps[0].numpy(), image=prepared)
+
+
+ALLOWED_FORMATS = {"PNG", "JPEG"}  # what Pillow reports after reading the file's first bytes
+
+
+def open_photo(data: bytes, min_side: int, max_pixels: int) -> Image.Image:
+    """Uploaded file bytes as a decoded photo; ValueError with a readable message otherwise.
+    Used by the API and the demo, so both accept and refuse the same files.
+
+    The type is taken from the file's content, not from its name or the Content-Type header the
+    client sends: both can be wrong. Size limits are checked from the file header, before the
+    pixels are decoded, so a small file that claims huge dimensions is refused cheaply.
+    """
+    try:
+        image = Image.open(io.BytesIO(data))
+    except (UnidentifiedImageError, Image.DecompressionBombError):
+        raise ValueError("not a readable image: upload a PNG or JPEG photo") from None
+    if image.format not in ALLOWED_FORMATS:
+        raise ValueError(f"{image.format} files are not accepted: upload a PNG or JPEG photo")
+    width, height = image.size
+    if min(width, height) < min_side:
+        raise ValueError(f"photo is {width} x {height} pixels; both sides must be at least {min_side}")
+    if width * height > max_pixels:
+        raise ValueError(f"photo is {width} x {height} pixels; at most {max_pixels / 1e6:.0f} megapixels")
+    try:
+        image.load()
+    except OSError:
+        raise ValueError("the image file is damaged or incomplete") from None
+    return image
+
+def inspector_from_config(config: dict) -> Inspector:
+    """The Inspector for the settings in config.yaml, on the fastest device.
+
+    Two environment variables change where the models come from, without editing config.yaml
+    (used by CI, the tests of the demo, and Docker):
+      INSPECTION_SERVING_DIR=<folder>  model files from this folder (default: paths.serving_dir)
+      INSPECTION_RANDOM_WEIGHTS=1      random backbone weights instead of ImageNet's. Only for the
+                                       stand-in model of inspection.stand_in: real model files are
+                                       refused with random weights (see weights_name).
+    """
+    paths = config["paths"]
+    serving_dir = os.environ.get("INSPECTION_SERVING_DIR") or project_path(paths["serving_dir"])
+    random_weights = os.environ.get("INSPECTION_RANDOM_WEIGHTS") == "1"
+    return Inspector(Path(serving_dir), None if random_weights else project_path(paths["pretrained_dir"]),
+                     get_device())
 
 
 def _colour_ramp(values: np.ndarray) -> np.ndarray:

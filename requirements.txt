@@ -25,10 +25,11 @@ PyYAML==6.0.4
 ipykernel==7.4.0
 nbconvert==7.17.2
 
-# Serving (Stage 5, agreed with Saheed on 2026-12-02): the web API in api/
+# Serving (Stage 5, agreed with Saheed on 2026-12-02): the web API in api/, the demo in app/
 fastapi==0.165.1
 uvicorn==0.55.0           # the server that runs the API
 python-multipart==0.0.34  # FastAPI needs it to read uploaded files (form data)
+streamlit==1.68.0         # the demo in app/ (Stage 5)
 
 # Tests
 pytest==9.2.0
