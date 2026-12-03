@@ -1,9 +1,9 @@
 """The serving path (Stage 5): score mapping, photo preparation, saving and loading a model,
 inspecting a photo, and the heatmap.
 
-No real model and no download: a stand-in model is built from a randomly initialised ResNet-18
-(always the same weights, see load_backbone) and generated 64 x 64 images. It goes through
-exactly the same functions as the real WideResNet-50-2 models.
+No real model and no download: the stand-in model of conftest.py (random ResNet-18 weights,
+generated 64 x 64 images) goes through exactly the same functions as the real WideResNet-50-2
+models.
 """
 
 import io
@@ -14,6 +14,7 @@ import pytest
 import torch
 from PIL import Image
 
+from helpers import SIZE, to_pil
 from inspection.data import load_image
 from inspection.features import load_backbone
 from inspection.patchcore import PatchCore
@@ -28,29 +29,6 @@ from inspection.predict import (
 )
 
 CPU = torch.device("cpu")
-SIZE = 64
-
-
-def _to_pil(image: torch.Tensor) -> Image.Image:
-    """(3, H, W) uint8 tensor -> PIL image, as a photo file would arrive."""
-    return Image.fromarray(image.permute(1, 2, 0).numpy())
-
-
-@pytest.fixture(scope="module")
-def stand_in(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """A folder with one served model, category "widget", built like the real ones: a memory
-    bank of all patches of 3 random-texture training images, and a threshold from 4 other
-    random-texture "validation" images."""
-    g = torch.Generator().manual_seed(0)
-    train = torch.randint(0, 256, (3, 3, SIZE, SIZE), dtype=torch.uint8, generator=g)
-    validation = torch.randint(0, 256, (4, 3, SIZE, SIZE), dtype=torch.uint8, generator=g)
-    model = PatchCore(load_backbone("resnet18", None, CPU), ["layer2", "layer3"], neighbourhood=3, sigma=1,
-                      image_size=SIZE, device=CPU)
-    model.fit(train, coreset_fraction=1.0, projection_dim=None, seed=0)
-    validation_scores = model.predict(validation)[1].numpy()
-    folder = tmp_path_factory.mktemp("serving")
-    threshold = save_serving_model(folder / "widget.pt", "widget", "resnet18", model, None, validation_scores, 95)
-    return {"folder": folder, "train": train, "threshold": threshold, "validation_scores": validation_scores}
 
 
 def test_defect_score_is_one_half_at_the_threshold() -> None:
@@ -111,7 +89,7 @@ def test_saved_threshold_is_the_95th_percentile_of_the_validation_scores(stand_i
 
 def test_a_training_photo_is_good(stand_in: dict) -> None:
     """Every patch of a training photo is in the bank: distance 0, score 0, decision good."""
-    result = Inspector(stand_in["folder"], None, CPU).inspect(_to_pil(stand_in["train"][0]), "widget")
+    result = Inspector(stand_in["folder"], None, CPU).inspect(to_pil(stand_in["train"][0]), "widget")
     assert result.distance == pytest.approx(0.0, abs=1e-4)
     assert result.score == pytest.approx(0.0, abs=1e-4)
     assert not result.is_defect
@@ -123,7 +101,7 @@ def test_a_painted_block_is_found_and_scored_consistently(stand_in: dict) -> Non
     block, and score and decision follow from the distance and the threshold."""
     photo = stand_in["train"][1].clone()
     photo[:, 24:40, 24:40] = 255
-    result = Inspector(stand_in["folder"], None, CPU).inspect(_to_pil(photo), "widget")
+    result = Inspector(stand_in["folder"], None, CPU).inspect(to_pil(photo), "widget")
     row, col = np.unravel_index(result.anomaly_map.argmax(), result.anomaly_map.shape)
     assert 20 <= row < 44 and 20 <= col < 44  # inside the block, give or take the blur
     assert result.distance > 0
@@ -133,7 +111,7 @@ def test_a_painted_block_is_found_and_scored_consistently(stand_in: dict) -> Non
 
 def test_unknown_category_is_refused(stand_in: dict) -> None:
     with pytest.raises(KeyError, match="widget"):  # the message names the available categories
-        Inspector(stand_in["folder"], None, CPU).inspect(_to_pil(stand_in["train"][0]), "gearbox")
+        Inspector(stand_in["folder"], None, CPU).inspect(to_pil(stand_in["train"][0]), "gearbox")
 
 
 def test_a_bank_is_never_used_with_other_weights(stand_in: dict, tmp_path: Path) -> None:
@@ -144,7 +122,7 @@ def test_a_bank_is_never_used_with_other_weights(stand_in: dict, tmp_path: Path)
     save_serving_model(tmp_path / "widget.pt", "widget", "resnet18", model, "resnet18-f37072fd.pth",
                        np.array([1.0, 2.0]), 95)
     with pytest.raises(ValueError, match="weights"):
-        Inspector(tmp_path, None, CPU).inspect(_to_pil(stand_in["train"][0]), "widget")
+        Inspector(tmp_path, None, CPU).inspect(to_pil(stand_in["train"][0]), "widget")
 
 
 def _inspection(anomaly_map: np.ndarray, threshold: float = 2.0) -> Inspection:

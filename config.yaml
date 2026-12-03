@@ -116,3 +116,8 @@ serving:
   # upwards, fully at the threshold. Chosen on good validation photos (2026-12-03): 90% of their
   # pixels lie below 0.53 to 0.72 of the threshold, so 0.8 leaves most of a good photo uncoloured.
   heatmap_low: 0.8
+  # Upload checks of the API (api/main.py). The photos of our 5 categories are 900 x 900 to
+  # 1024 x 1024 px (results/stage0_image_sizes.csv), PNG files of 0.4 to 2.0 MB.
+  max_upload_mb: 10    # larger files are refused with 413
+  min_side_px: 64      # smaller photos have too little detail for 256 x 256 (refused with 422)
+  max_megapixels: 50   # checked from the file header, before decoding (refused with 422)

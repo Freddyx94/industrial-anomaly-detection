@@ -15,5 +15,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so the tests can import the api/ folder, as uvicorn does
 # Inside MLflow's database code (not ours); nothing we can fix.
 filterwarnings = ["ignore:The ``noload`` loader strategy:DeprecationWarning"]

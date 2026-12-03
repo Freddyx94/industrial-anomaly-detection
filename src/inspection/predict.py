@@ -163,8 +163,14 @@ class Inspector:
 
     def threshold(self, category: str) -> float:
         """The category's decision threshold (raw distance units)."""
+        return self.describe(category)["threshold"]
+
+    def describe(self, category: str) -> dict:
+        """What a category's model is: backbone, threshold and the rule it came from."""
         with self._lock:
-            return float(self._model(category)[1]["threshold"])
+            saved = self._model(category)[1]
+        return {"backbone": saved["backbone"], "threshold": float(saved["threshold"]),
+                "percentile": float(saved["percentile"]), "validation_images": len(saved["validation_scores"])}
 
     def inspect(self, image: Image.Image, category: str) -> Inspection:
         """Score one photo of the given category. Raises KeyError for an unknown category."""

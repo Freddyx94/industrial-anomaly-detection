@@ -1,7 +1,6 @@
 # Python 3.11. Exact versions so results can be reproduced.
 # Install: python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
-# Later stages add FastAPI, Streamlit (asked for first). No FAISS: nearest neighbours in plain
-# PyTorch (decided in Stage 3).
+# No FAISS: nearest neighbours in plain PyTorch (decided in Stage 3).
 
 # Deep learning
 torch==2.15.0
@@ -26,5 +25,11 @@ PyYAML==6.0.4
 ipykernel==7.4.0
 nbconvert==7.17.2
 
+# Serving (Stage 5, agreed with Saheed on 2026-12-02): the web API in api/
+fastapi==0.165.1
+uvicorn==0.55.0           # the server that runs the API
+python-multipart==0.0.34  # FastAPI needs it to read uploaded files (form data)
+
 # Tests
 pytest==9.2.0
+httpx==0.29.0             # FastAPI's TestClient sends its requests with it
