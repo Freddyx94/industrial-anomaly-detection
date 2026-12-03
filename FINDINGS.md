@@ -645,3 +645,240 @@ photos from `test/` could learn to tell the two folders apart instead of finding
   something else (the shortcut check found no sign of the folder shortcut on bottle, screw and
   grid, but cannot see *where* it looks), and why it misses small screw defects that PatchCore
   finds.
+
+## Stage 4: where the classifier looks, and where to draw the line
+
+Source: `notebooks/05_explain_and_thresholds.ipynb` (last run on 2026-12-01). Result files:
+`results/stage4_localisation.csv`, `stage4_evidence.csv`, `stage4_screw_erase.csv`,
+`stage4_validation_scores.csv`, `stage4_thresholds.csv`, `stage4_expected_vs_test.csv`.
+
+### Setup
+
+All settings were agreed and fixed in `config.yaml` (sections `gradcam` and `thresholds`) on
+2026-12-01, before any Stage 4 result. Nothing is trained in this stage: every model is reloaded
+from Stages 2 to 3b.
+
+- **Grad-CAM** (Selvaraju et al., ICCV 2017), written by hand in `src/inspection/gradcam.py`, on
+  `layer4` of the main-version classifier of split 0. In ResNet-18, `layer4` is followed only by
+  global average pooling and the last layer. So the Grad-CAM value of each of the 8 × 8 positions
+  is exactly that position's share of the logit (minus the bias), with negative shares set to
+  zero. The values stay in logit units (not rescaled per image). `tests/test_gradcam.py` checks
+  this, and section 1a of the notebook checks it on a real image.
+- **Localisation**, on the 494 evaluation images of split 0:
+  - pixel AUROC and PRO (Stage 2);
+  - new: the **peak hit rate** (`peak_in_mask` in `src/inspection/metrics.py`), the share of
+    defect images whose hottest pixel lies inside the true defect.
+
+  Compared with PatchCore (both backbones), the autoencoder, the darkness reference, and the
+  Grad-CAM of an **untrained** classifier. The untrained classifier is the same network with the
+  same seed, before training. It is a sanity check after Adebayo et al., "Sanity Checks for
+  Saliency Maps", NeurIPS 2018: if the trained classifier's maps are no better, Grad-CAM shows
+  nothing it learned.
+- **Positive and negative evidence:** each evaluation image's logit (split 0) is split into the
+  sum of its positive shares and the sum of its negative shares.
+- **Screw erase test** (all five splits). Two edited versions of each photo:
+  - "screw erased": the screw (pixels darker than grey 128, widened by 8 pixels) is painted with
+    the photo's median background grey;
+  - "only the screw": everything else is painted that way.
+- **Thresholds:** per category and method, from the scores of the **good validation images only**
+  (the `val` images, 21 to 32 per category):
+  - main rule: the 95th percentile, so about 5% of good items are expected to be rejected;
+  - stricter rule: the highest validation score.
+
+  The thresholds are applied to the evaluation images of all five Stage 3b splits (each split:
+  the 170 good test images and 324 defects). The classifier's threshold comes from its own
+  validation scores in each split. Two numbers are reported, as the mean over the five splits:
+  - the **false reject rate**: the share of good test images rejected;
+  - the **detection rate**: the share of defects caught.
+
+  Caveat: the autoencoder chose its training length on these validation images (early stopping,
+  Stage 2), so they are not completely unseen for it.
+- Logged to MLflow: experiment `stage4`, runs `localisation_split0` and `thresholds`.
+
+### Results
+
+**Localisation** (494 evaluation images of split 0).
+
+Pixel AUROC:
+
+| category | Grad-CAM, classifier | Grad-CAM, untrained | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder | darkness |
+|---|---|---|---|---|---|---|
+| bottle | 0.927 | 0.500 | 0.986 | 0.982 | 0.893 | 0.715 |
+| screw | 0.519 | 0.487 | 0.986 | 0.993 | 0.982 | 0.904 |
+| transistor | 0.876 | 0.528 | 0.975 | 0.956 | 0.783 | 0.588 |
+| carpet | 0.963 | 0.415 | 0.989 | 0.982 | 0.874 | 0.697 |
+| grid | 0.792 | 0.464 | 0.965 | 0.950 | 0.991 | 0.685 |
+| **mean** | **0.816** | **0.479** | **0.980** | **0.973** | **0.905** | 0.718 |
+
+PRO:
+
+| category | Grad-CAM, classifier | Grad-CAM, untrained | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder | darkness |
+|---|---|---|---|---|---|---|
+| bottle | 0.709 | 0.150 | 0.944 | 0.932 | 0.747 | 0.163 |
+| screw | 0.184 | 0.134 | 0.927 | 0.967 | 0.927 | 0.682 |
+| transistor | 0.401 | 0.159 | 0.945 | 0.916 | 0.640 | 0.205 |
+| carpet | 0.780 | 0.092 | 0.927 | 0.907 | 0.596 | 0.505 |
+| grid | 0.565 | 0.166 | 0.870 | 0.845 | 0.978 | 0.384 |
+| **mean** | **0.528** | **0.140** | **0.923** | **0.913** | **0.778** | 0.388 |
+
+Peak hit rate:
+
+| category | Grad-CAM, classifier | Grad-CAM, untrained | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder | darkness |
+|---|---|---|---|---|---|---|
+| bottle | 0.351 | 0.000 | 0.965 | 0.965 | 0.807 | 0.088 |
+| screw | 0.009 | 0.000 | 0.514 | 0.624 | 0.413 | 0.009 |
+| transistor | 0.344 | 0.031 | 0.531 | 0.656 | 0.312 | 0.219 |
+| carpet | 0.506 | 0.013 | 0.810 | 0.810 | 0.734 | 0.329 |
+| grid | 0.128 | 0.000 | 0.191 | 0.085 | 0.915 | 0.191 |
+| **mean** | **0.268** | **0.009** | **0.602** | **0.628** | **0.636** | 0.167 |
+
+**Positive and negative evidence** (split 0): the median sum of the positive and of the negative
+shares, for good and defective evaluation images, and the image AUROC of each part alone:
+
+| category | positive: good | positive: defects | negative: good | negative: defects | AUROC, logit | AUROC, positive only | AUROC, negative only |
+|---|---|---|---|---|---|---|---|
+| bottle | 0.00 | 23.97 | −15.24 | −2.34 | 1.000 | 1.000 | 1.000 |
+| screw | 0.09 | 0.29 | −14.37 | −9.08 | 0.858 | 0.775 | 0.855 |
+| transistor | 0.97 | 4.23 | −13.45 | −7.24 | 0.928 | 0.832 | 0.930 |
+| carpet | 0.81 | 37.22 | −8.55 | −6.45 | 0.900 | 0.939 | 0.568 |
+| grid | 0.00 | 6.54 | −15.59 | −8.02 | 0.836 | 0.897 | 0.768 |
+
+**Screw erase test** (image AUROC of the main-version classifier on its own evaluation images):
+
+| split | original | screw erased | only the screw |
+|---|---|---|---|
+| 0 | 0.858 | 0.414 | 0.839 |
+| 1 | 0.705 | 0.580 | 0.607 |
+| 2 | 0.861 | 0.684 | 0.750 |
+| 3 | 0.822 | 0.558 | 0.715 |
+| 4 | 0.876 | 0.650 | 0.844 |
+| **mean** | **0.824** | **0.577** | **0.751** |
+
+**Thresholds, 95th percentile** (false reject rate / detection rate, mean of the five splits). The
+second column shows how many good validation images the rule rejects, as a check:
+
+| category | validation rejected | classifier | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder |
+|---|---|---|---|---|---|
+| bottle | 1 of 21 | 13.0% / 100.0% | 20.0% / 100.0% | 5.0% / 100.0% | 0.0% / 60.0% |
+| screw | 2 of 32 | 1.0% / 28.1% | 17.1% / 68.4% | 2.4% / 70.8% | 0.0% / 14.9% |
+| transistor | 1 of 21 | 44.3% / 96.2% | 11.7% / 85.0% | 5.0% / 19.4% | 6.7% / 28.7% |
+| carpet | 2 of 28 | 77.1% / 100.0% | 17.9% / 87.6% | 39.3% / 80.5% | 42.9% / 60.3% |
+| grid | 2 of 26 | 10.5% / 57.4% | 4.8% / 20.0% | 4.8% / 11.9% | 0.0% / 82.1% |
+| **mean** | | **29.2% / 76.4%** | **14.3% / 72.2%** | **11.3% / 56.5%** | **9.9% / 49.2%** |
+
+**Thresholds, highest validation score** (no validation image rejected):
+
+| category | classifier | PatchCore WideResNet-50-2 | PatchCore ResNet-18 | autoencoder |
+|---|---|---|---|---|
+| bottle | 4.0% / 100.0% | 0.0% / 100.0% | 0.0% / 100.0% | 0.0% / 58.2% |
+| screw | 0.5% / 14.3% | 4.9% / 46.1% | 0.0% / 27.7% | 0.0% / 6.1% |
+| transistor | 27.3% / 83.1% | 6.7% / 42.5% | 1.7% / 9.4% | 5.0% / 26.2% |
+| carpet | 51.4% / 99.2% | 17.9% / 83.3% | 35.7% / 80.5% | 35.7% / 46.1% |
+| grid | 4.8% / 50.6% | 4.8% / 20.0% | 4.8% / 11.9% | 0.0% / 71.5% |
+| **mean** | **17.6% / 69.5%** | **6.8% / 58.4%** | **8.4% / 45.9%** | **8.1% / 41.6%** |
+
+### What we found
+
+1. **Grad-CAM gives an exact account of the classifier's logit, but a coarse one.** On bottle,
+   transistor, carpet and grid, its maps are far better than the untrained sanity check (pixel
+   AUROC 0.792 to 0.963, against 0.415 to 0.528 untrained over all five categories). So there the
+   maps show something the classifier learned. But PatchCore WideResNet-50-2 localises much
+   better: mean pixel AUROC 0.980 against 0.816, PRO 0.923 against 0.528, peak hit rate 0.602
+   against 0.268. The classifier was never told where the defects are, and its map has 8 × 8
+   cells, against PatchCore's 32 × 32.
+2. **On screw, Grad-CAM shows nothing useful.** Its pixel AUROC is 0.519, against 0.487 for the
+   untrained classifier, and its peak lies inside the defect for 1 of the 109 screw defects of
+   split 0. The darkness reference, with no model, does better (pixel AUROC 0.904, PRO 0.682).
+3. **The classifier finds screw defects through missing "good" evidence.** A good screw collects
+   strong negative shares (median −14.37); a defective one fewer (−9.08). Positive evidence hardly
+   changes (0.09 against 0.29).
+   - **Screw and transistor:** the negative shares alone rank the images almost as well as the
+     whole logit: 0.855 against 0.858 on screw, 0.930 against 0.928 on transistor. The positive
+     shares alone reach only 0.775 and 0.832.
+   - **Carpet and grid:** the other way round. The positive shares alone reach 0.939 and 0.897,
+     the negative ones 0.568 and 0.768.
+
+   Grad-CAM shows only the positive shares, so on screw it cannot see what the classifier uses.
+   On transistor the positive shares still lie on the defect often enough for a usable map (pixel
+   AUROC 0.876).
+4. **The classifier does look at the screw.** Erasing the screw lowers the image AUROC from 0.824
+   to 0.577 (mean of the five splits), and it is lower in every split. Keeping only the screw on
+   a flat background keeps 0.751, above "screw erased" in every split. Both edited photos look
+   unnatural, so part of a drop could come from that. But only erasing the screw loses most of
+   the ranking. Grad-CAM's positive evidence on screw lies mostly away from the screw, near the
+   image edge (notebook 05, section 3b). **Lesson:** a map of positive evidence can make it look
+   as if a classifier ignores the object, when it actually measures how normal the object looks.
+   For such a classifier, signed shares or tests that change parts of the image say more than
+   Grad-CAM.
+5. **The defects the classifier misses most are small marks it finds completely normal.** In
+   split 0 these are small grid glue spots and screw tips (manipulated_front), the same kind of
+   defects as in Stage 3b (finding 9). Their maps are almost empty, so an inspector would get no
+   hint from Grad-CAM (notebook 05, section 3c).
+6. **Thresholds from good validation images did not keep their promise on the test photos.** On
+   the validation images the 95th percentile rejects 1 or 2 images per category, as intended. On
+   the good test images, the false reject rate over the categories is:
+   - classifier 29.2%;
+   - PatchCore WideResNet-50-2 14.3%;
+   - PatchCore ResNet-18 11.3%;
+   - autoencoder 9.9%.
+
+   Per category and method it ranges from 0.0% to 77.1%.
+7. **Carpet and transistor: the photo difference of Stage 3b, now as thrown-away products.**
+   Carpet is the worst category for every method: 17.9% to 77.1% of the good carpets are
+   rejected. The classifier also rejects 44.3% of the good transistors. These are the two
+   categories where Stage 3b found that good test photos score higher than validation photos,
+   the classifier most of all. In split 0 the classifier rejects 26 of the 28 good carpets and
+   21 of the 60 good transistors.
+8. **On screw and grid, some methods reject fewer good items than promised.**
+   - Fewer: the classifier on screw (1.0%), PatchCore ResNet-18 on screw (2.4%), and the
+     autoencoder on screw and grid (0.0%). There, the good test photos are darker (Stage 3b),
+     and the autoencoder's scores fall with darkness. So its 0.0% is partly for the wrong reason.
+   - More: PatchCore WideResNet-50-2 rejects 17.1% of the good screws, although PatchCore hardly
+     reacts to brightness (Stage 3b). These runs do not explain why.
+9. **The decision can be much worse than the ranking.** At the 95th percentile, detection rates
+   are: classifier 76.4%, PatchCore WideResNet-50-2 72.2%, PatchCore ResNet-18 56.5%,
+   autoencoder 49.2%. The classifier's lead costs twice the false rejects of PatchCore
+   WideResNet-50-2 (29.2% against 14.3%). Some thresholds sit far too high:
+   - PatchCore ResNet-18 catches 19.4% of the transistor defects, although its image AUROC there
+     is 0.899 (Stage 3b);
+   - PatchCore WideResNet-50-2 catches 20.0% of the grid defects (image AUROC 0.737). On grid its
+     highest values on good images lie at the image edge (Stage 3a), so the validation images set
+     a high threshold that a defect in the middle must beat. In split 0 it passes 39 of the 47
+     grid defects.
+10. **The stricter rule trades detection for fewer false rejects.**
+    - False rejects: classifier 17.6%, PatchCore WideResNet-50-2 6.8%.
+    - Detection: 69.5% and 58.4%.
+    - Even with this rule, the classifier rejects 51.4% of the good carpets.
+11. **No method is good everywhere.** At the 95th percentile, the best balance per category is:
+
+    | category | method | caught | good rejected |
+    |---|---|---|---|
+    | bottle | PatchCore ResNet-18 | 100.0% | 5.0% |
+    | screw | PatchCore ResNet-18 | 70.8% | 2.4% |
+    | transistor | PatchCore WideResNet-50-2 | 85.0% | 11.7% |
+    | carpet | PatchCore WideResNet-50-2 | 87.6% | 17.9% |
+    | grid | autoencoder | 82.1% | 0.0% |
+
+    "Best" is our reading of the trade-off. On grid, the autoencoder is helped by the darker good
+    test grids. In split 0, the cleanest result is bottle with PatchCore ResNet-18: 1 good bottle
+    rejected, all 57 defects caught.
+
+### What this means for Stage 5
+
+- **Decision (Saheed, 2026-12-02): Stage 5 serves PatchCore with WideResNet-50-2.** The reasons,
+  from the tables above:
+  - it catches almost as many defects as the classifier at the 95th percentile (72.2% against
+    76.4%), with half the false rejects (14.3% against 29.2%);
+  - it needs no defect photos;
+  - its maps find the defect (pixel AUROC 0.980, PRO 0.923), which the demo's heatmap needs.
+
+  The cost (Stage 3a): 37 to 47 ms per image and a memory bank of 118 to 181 MB per category.
+- **Its weak spots, which the README and the model card must state:**
+  - On grid, the 95th-percentile threshold catches only 20.0% of the defects.
+  - Good bottles, screws and carpets: 20.0%, 17.1% and 17.9% were rejected on the test photos,
+    against about 5% expected.
+  - Thresholds set on one set of photos may not hold on photos taken under slightly different
+    conditions. A factory would need to check them on recent good items and set them again when
+    the share of rejected good items drifts.
+- **The threshold to serve:** the 95th-percentile rule above (`thresholds.percentile` in
+  `config.yaml`), from good validation images only, never tuned on the test images.
