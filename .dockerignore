@@ -1,0 +1,12 @@
+# Allowlist: ignore everything, then let in only what the Dockerfile copies. So data/, models/,
+# mlruns/, .env and the notebooks (MVTec images in their outputs) can never end up in the image.
+*
+!requirements-serving.txt
+!config.yaml
+!src
+!api
+!app
+!.streamlit
+!results/stage4_thresholds.csv
+!postman/examples/generated_part.png
+**/__pycache__

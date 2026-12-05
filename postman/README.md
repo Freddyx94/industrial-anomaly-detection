@@ -22,6 +22,8 @@ Starts the API, runs all requests, stops the API. Needs Node.js.
 ```
 scripts/run_postman_tests.sh        # real models (after scripts/export_serving_models.py)
 scripts/run_postman_tests.sh ci     # stand-in model: no dataset, no download
+scripts/check_docker.sh             # the same collection against the Docker container (real models)
+scripts/check_docker.sh ci          # ... with the stand-in model (what CI runs)
 ```
 
 ## In the Postman app

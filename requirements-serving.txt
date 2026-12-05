@@ -1,0 +1,17 @@
+# What the Docker image installs: only the libraries the API (api/) and the demo (app/) import.
+# The same versions as requirements.txt (tests/test_requirements.py checks that). Not in the
+# image: MLflow, Jupyter, pytest, httpx2.
+# PyTorch is installed from PyTorch's CPU-only index (see Dockerfile).
+
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.4.6
+pandas==3.1.1
+pillow==13.0.0
+matplotlib==3.11.2
+scipy==1.17.1
+PyYAML==6.0.4
+fastapi==0.165.1
+uvicorn==0.55.0
+python-multipart==0.0.34
+streamlit==1.68.0

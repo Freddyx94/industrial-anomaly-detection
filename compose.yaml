@@ -1,0 +1,39 @@
+# The API and the demo in containers, with the models from this machine (Stage 5).
+#
+#   docker compose up --build -d   build the image (first time: a few minutes) and start both
+#   docker compose ps              both show "(healthy)" once the models are loaded
+#   http://localhost:8000/docs     the API          http://localhost:8501   the demo
+#   docker compose logs -f api     follow the API's log (Ctrl+C stops following, not the API)
+#   docker compose down            stop and remove both containers (the image stays)
+#
+# Needs models/serving (scripts/export_serving_models.py) and models/pretrained. They are mounted
+# read-only (":ro"): the containers can read the models but not change them. Inside Docker the
+# model runs on the CPU, because containers on a Mac cannot use the Apple GPU.
+
+name: visual-inspection
+
+services:
+  api:
+    build: .
+    image: visual-inspection:0.1.0
+    ports:
+      - "127.0.0.1:8000:8000"  # reachable from this machine only, as uvicorn outside Docker
+    volumes:
+      - ./models/serving:/app/models/serving:ro
+      - ./models/pretrained:/app/models/pretrained:ro
+
+  demo:
+    image: visual-inspection:0.1.0  # the same image, started with another command
+    pull_policy: never              # it is built here (service api), never downloaded
+    command: [streamlit, run, app/demo.py, --server.address=0.0.0.0, --server.headless=true,
+              --server.fileWatcherType=none]
+    environment:
+      HEALTH_URL: http://127.0.0.1:8501/_stcore/health
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./models/serving:/app/models/serving:ro
+      - ./models/pretrained:/app/models/pretrained:ro
+      # MVTec test photos in the demo, from your local copy (never part of the image). Without
+      # the dataset, Docker creates an empty folder here and the demo offers upload and sample only.
+      - ./data/mvtec_ad:/app/data/mvtec_ad:ro

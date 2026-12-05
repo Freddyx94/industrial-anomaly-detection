@@ -10,6 +10,11 @@ from inspection.patchcore import (PatchCore, anomaly_maps, combine_layers, greed
                                   save_memory_bank, to_patches)
 
 CPU = torch.device("cpu")
+# "Distance 0" up to rounding. On Linux, PyTorch's CPU library (oneDNN) rounds a batch of 3 images
+# slightly differently from 1 image: features of the same image differ by about 4e-6 (measured
+# 2026-12-05 in the Docker image), so a training image scores about 2e-5 instead of exactly 0.
+# On a Mac both give the same bits. test_predict.py uses the same tolerance.
+ZERO = pytest.approx(0.0, abs=1e-4)
 
 
 def test_combine_layers_joins_channels_on_the_finest_grid() -> None:
@@ -175,7 +180,7 @@ def test_patchcore_scores_a_training_image_zero_with_the_full_bank(pad: int, zer
     assert info["all_patches"] == info["bank_patches"] == 3 * 8 * 8  # 64 px -> 8 x 8 layer2 grid
     maps, scores = model.predict(train[:1])
     assert maps.shape == (1, 64, 64)
-    assert scores.item() == 0.0
+    assert scores.item() == ZERO
     _, new_score = model.predict(torch.randint(0, 256, (1, 3, 64, 64), dtype=torch.uint8, generator=g))
     assert new_score.item() > 0
 
@@ -191,7 +196,7 @@ def test_patchcore_with_one_layer_uses_that_layers_grid(layers: list[str], grid:
     assert info["all_patches"] == 2 * grid * grid
     maps, scores = model.predict(train[:1])
     assert maps.shape == (1, 64, 64)
-    assert scores.item() == 0.0
+    assert scores.item() == ZERO
 
 
 def test_random_selection_keeps_training_patches_of_the_coreset_size() -> None:

@@ -1,0 +1,67 @@
+# Continuous integration (Stage 5): on every push to main and every pull request, GitHub runs all
+# checks on a fresh Linux machine. No dataset and no downloaded model weights: the tests use tiny
+# generated images and a stand-in model with random weights (src/inspection/stand_in.py).
+#
+# Two jobs, run side by side:
+#   tests   pytest, then the Postman collection against the API (scripts/run_postman_tests.sh ci)
+#   docker  build the image, check it, and run the Postman collection against a container
+#           (scripts/check_docker.sh ci)
+# Both scripts also run on a Mac, so a red check can be repeated locally.
+#
+# Actions are pinned to a commit, with the version as a comment: a version tag can later be
+# moved to other code, a commit cannot.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read  # the jobs only read the code
+
+concurrency:  # a newer push to the same branch cancels the older run that has not finished
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: pytest and Postman (stand-in model)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip  # keeps pip's downloads between runs; invalidated when requirements.txt changes
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "26"  # for npx newman, as on the Mac
+      - name: Install (CPU-only PyTorch, as in the Dockerfile)
+        # PyTorch first from its CPU-only index; pip then accepts it for the torch line of
+        # requirements.txt (2.15.0+cpu counts as 2.15.0) instead of fetching NVIDIA's libraries.
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu \
+            $(grep -oE '^torch(vision)?==[^ ]+' requirements.txt)
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/pip install --no-deps -e .
+      - name: pytest
+        run: .venv/bin/python -m pytest
+      - name: Postman collection against the API (Newman)
+        run: scripts/run_postman_tests.sh ci
+
+  docker:
+    name: Docker image (stand-in model)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "26"
+      - name: Build the image, check it, run the Postman collection against a container
+        run: scripts/check_docker.sh ci
