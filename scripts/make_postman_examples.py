@@ -1,7 +1,8 @@
 """Write the example files of the Postman collection to postman/examples/ (committed).
 
-They are generated, not MVTec photos: MVTec AD's licence (CC BY-NC-SA 4.0) does not allow
-publishing its images in this repository. The "part" is a drawn metal washer on a light
+They are generated, not MVTec photos: MVTec AD's photos may only be shared for non-commercial
+use and under the same licence (CC BY-NC-SA 4.0), so the collection uses none and can be passed
+on freely. The "part" is a drawn metal washer on a light
 background: something photo-like for the API to score. Its score means nothing for any real
 category; the Postman tests only check that the API answers correctly.
 

@@ -11,9 +11,10 @@ small, unknown category, missing file).
 | `ci.postman_environment.json` | the API with a stand-in model (random weights), category `widget`, as in CI |
 | `examples/` | generated upload files, made by `scripts/make_postman_examples.py` |
 
-The example photo is a drawn washer, not an MVTec photo: MVTec AD's licence (CC BY-NC-SA 4.0)
-does not allow publishing its images here. Its score means nothing; the tests check how the
-API answers, not what it decides.
+The example photo is a drawn washer, not an MVTec photo. MVTec AD's photos may only be shared
+for non-commercial use and under the same licence (CC BY-NC-SA 4.0), so the collection uses
+none and can be passed on freely. Its score means nothing; the tests check how the API
+answers, not what it decides.
 
 ## From the terminal (Newman)
 

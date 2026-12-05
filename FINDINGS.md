@@ -882,3 +882,110 @@ second column shows how many good validation images the rule rejects, as a check
     the share of rejected good items drifts.
 - **The threshold to serve:** the 95th-percentile rule above (`thresholds.percentile` in
   `config.yaml`), from good validation images only, never tuned on the test images.
+
+## Stage 5: serving the model
+
+Source: `scripts/export_serving_models.py`, `scripts/check_serving.py` (run on 2026-12-03 on the
+Apple GPU) and `scripts/check_docker_scores.py` (run on 2026-12-05 against the API in Docker).
+Result files: `results/stage5_serving_check.csv`, `stage5_docker_check.csv`,
+`stage5_docker_scores.csv`. README figure: `docs/images/heatmap_examples.png`, drawn by
+`scripts/make_readme_figures.py`.
+
+### Setup
+
+- **The served model:** PatchCore with WideResNet-50-2 (the Stage 4 decision). One file per
+  category in `models/serving/` (git-ignored, not published). Each file holds:
+  - the memory bank of notebook 03 and the settings it was built with;
+  - the name of the ImageNet weights file (a model file is refused with other weights);
+  - the threshold and the validation scores it came from.
+
+  The threshold is the Stage 4 value (95th percentile of the good validation scores). The export
+  checks it against `results/stage4_thresholds.csv`; nothing was re-tuned.
+- **From a photo file to a score:** EXIF orientation, RGB, a centre square crop, resizing to
+  256 × 256. For MVTec's square photos this is the same as in the notebooks.
+- **Score for users:** distance / (distance + threshold). It is exactly 0.5 at the threshold, so
+  "defect" means a score above 0.5. It is not a probability.
+- **Heatmap:** a fixed scale per category (map value divided by the threshold). Values below 0.8
+  of the threshold stay uncoloured (`serving.heatmap_low`, chosen on good validation photos so
+  that most of a good photo stays uncoloured); the colour is strongest at the threshold. Scaling
+  each map to its own maximum would paint the strongest normal spot of a good photo as hot as a
+  defect.
+- **Interfaces:**
+  - **FastAPI** (`api/`): `/health`, `/categories`, `POST /inspect`. Uploads are checked by their
+    content, not their name: PNG or JPEG, at most 10 MB, 64 px to 50 megapixels. Bad input gets
+    404, 413 or 422 with a message. The models are loaded and run once at startup, so the first
+    request is not slow.
+  - **Streamlit demo** (`app/`), on the same code path.
+  - **Postman collection** (`postman/`): every endpoint and the error cases, each request with
+    tests, run with Newman.
+  - **Docker** (`Dockerfile`, `compose.yaml`): CPU-only PyTorch, a user without admin rights, a
+    health check. Models and dataset are mounted read-only from the machine, never part of the
+    image. The ports are open to this machine only.
+  - **GitHub Actions** (`.github/workflows/ci.yml`): pytest, Newman against the API, and the
+    Docker image with Newman against a container. Everything runs on a stand-in model (random
+    weights, generated images), without the dataset and without downloading weights.
+- **Rule for the checks**, fixed in `check_serving.py` before its run and reused for Docker: every
+  good validation image and every test image scores within 1e-4 of its saved score (Stages 3a
+  and 4) and gets the same decision.
+
+### Results
+
+**Agreement with the saved scores** (all 128 validation and 538 test photos):
+
+| category | photos (validation + test) | threshold | largest difference, Apple GPU | largest difference, Docker CPU | decisions that differ, Apple GPU | decisions that differ, Docker CPU |
+|---|---|---|---|---|---|---|
+| bottle | 21 + 83 | 1.427 | 5.0e-7 | 3.4e-6 | 0 | 0 |
+| screw | 32 + 160 | 1.694 | 2.7e-7 | 2.4e-6 | 0 | 0 |
+| transistor | 21 + 100 | 2.392 | 5.2e-7 | 3.8e-6 | 0 | 1 (a validation photo) |
+| carpet | 28 + 117 | 2.130 | 6.9e-7 | 4.3e-6 | 0 | 0 |
+| grid | 26 + 78 | 2.683 | 4.1e-7 | 6.0e-6 | 0 | 0 |
+
+**Time per photo** (one at a time, median per category, in ms):
+
+| category | Apple GPU: open the photo | Apple GPU: scoring | Apple GPU: heatmap PNG | Docker CPU: scoring and heatmap | Docker CPU: round trip over HTTP |
+|---|---|---|---|---|---|
+| bottle | 7.2 | 38.7 | 2.9 | 306.8 | 328.6 |
+| screw | 6.4 | 49.6 | 3.6 | 382.3 | 401.1 |
+| transistor | 13.0 | 39.5 | 4.4 | 325.8 | 372.5 |
+| carpet | 17.3 | 46.1 | 3.3 | 368.7 | 418.0 |
+| grid | 6.7 | 44.3 | 3.1 | 360.7 | 380.1 |
+
+### What we found
+
+1. **The served model is the model of the notebooks.** It starts from the PNG file instead of the
+   cached tensors. On the Apple GPU, every one of the 666 photos gets its saved score to within
+   7e-7 and the same decision. So the Stage 3a and Stage 4 numbers hold for the API and the demo.
+2. **Another machine changes the scores only in the 6th decimal, and one decision on the line.**
+   In Docker (Linux, CPU) the largest difference is 6.0e-6, and every test photo gets the same
+   decision. The strict rule still failed by one validation photo, `transistor/train/good/156.png`:
+   - its saved score, 2.391557217, *is* the threshold. With 21 validation photos, the 95th
+     percentile falls exactly on the 20th of the 21 sorted scores (position 0.95 × 20 = 19);
+   - on the Mac it is therefore not above the threshold ("good"); in Docker its distance is
+     2.391557455 ("defect");
+   - bottle also has 21 validation photos; its photo on the threshold (`bottle/train/good/039.png`)
+     kept its decision.
+
+   The rule was not loosened after the run. There is nothing to fix, but a decision this close
+   to the line is not stable from one machine to another. A score near 0.50 means "borderline".
+3. **The CPU in Docker is about 7 times slower than the Apple GPU:** 307 to 382 ms per photo for
+   scoring and heatmap, against 39 to 50 ms for scoring plus 3 to 4 ms for the heatmap. A
+   container on a Mac cannot use the Apple GPU.
+4. **Running the tests on Linux found a difference between machines in PyTorch itself.** On
+   Linux, PyTorch's CPU library (oneDNN) rounds a batch of images slightly differently from a
+   single image. So a training image scored slightly above 0 instead of exactly 0, and two
+   PatchCore tests (5 cases) that demanded exactly 0 failed on Linux but passed on the Mac. The
+   code was right; the tests now allow 1e-4, as `test_predict.py` already did. This was found in
+   the Linux image before the first CI run.
+5. **Indirect dependencies are not pinned.** `requirements.txt` pins every package we install,
+   but not the packages they pull in. A fresh install on Linux got OpenTelemetry 1.46.1 (pulled in
+   by MLflow), the Mac has 1.45.2, and the newer version printed a deprecation warning in the
+   tests. Harmless here; a lock file of all versions would make installs fully repeatable.
+
+### What this means
+
+- The numbers of Stages 3a and 4 describe the served model; `MODEL_CARD.md` lists them with its
+  limits.
+- Serving does not solve the Stage 4 problem: more good items are rejected than the 5% aimed
+  for. A real line would set the threshold on recent good items and check it regularly.
+- Possible next steps (not done): all 15 categories, with the border handling fixed on
+  validation photos first (Stage 3a); a lock file for all package versions.

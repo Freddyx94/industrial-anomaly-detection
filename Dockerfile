@@ -4,9 +4,10 @@
 #   scripts/check_docker.sh        build it and run the Postman collection against a container
 #
 # Not in the image: the dataset, the trained models and the ImageNet weights. They are mounted
-# from this machine when a container starts. MVTec AD's licence (CC BY-NC-SA 4.0) does not let
-# us share models built from it, and the image stays small. .dockerignore lets in only the files
-# copied below.
+# from this machine when a container starts. MVTec AD's licence (CC BY-NC-SA 4.0) allows only
+# non-commercial use under the same licence, and an image is easily passed on, so this project
+# publishes nothing built from the dataset except a few credited figures. It also keeps the image
+# small. .dockerignore lets in only the files copied below.
 
 # The same Python version as .venv. "slim" is Debian without compilers and documentation.
 FROM python:3.11.18-slim-trixie
