@@ -17,7 +17,6 @@ mlartifacts/
 .env
 
 # --- Project instructions (kept local) ---
-CLAUDE.md
 
 # --- Python / Jupyter clutter ---
 __pycache__/
