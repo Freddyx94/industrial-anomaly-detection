@@ -352,7 +352,7 @@ PatchCore; only grid is lower than with the autoencoder (0.962 and 0.950 against
   pixel AUROC 0.987 and PRO 0.946 to 0.947 (the random 10% too). The highest good score rises a
   little with the coreset (1.48 against 1.42) and more with the random 10% (1.65).
 
-### What we found
+### What I found
 
 1. **PatchCore is the better method on average, with both backbones**, and its maps are better
    in every category except grid (on screw, the PRO of WideResNet-50-2 only matches the
